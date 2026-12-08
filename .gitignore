@@ -1,0 +1,23 @@
+# 本机 / 数据相关，不进仓库
+__pycache__/
+*.py[cod]
+*.log
+
+# 本机配置（打印机名、上次打开的目录）
+label-app/config.json
+
+# 含真实资产数据的产出：截图、导出 PNG、报表、表格副本
+out/
+audit/
+audit2/
+
+# 任何表格数据都不进仓库（资产台账属内部数据）
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+
+# 工作区内部目录
+.workbuddy/
+.vscode/
+.idea/

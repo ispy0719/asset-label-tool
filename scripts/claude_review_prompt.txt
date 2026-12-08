@@ -1,0 +1,23 @@
+审核任务：独立验收一个 Excel 成果。不要相信执行方结论，自己动手跑命令核验，逐项给 PASS/FAIL 与证据（命令与数字）。允许你在工作目录 C:\Users\ASUS\WorkBuddy\2026-12-08-12-09-08\audit\ 下写临时脚本；绝不修改被审文件和备份。
+
+被审文件：C:\Users\ASUS\Desktop\信息资产（新）xlsx(1).xlsx
+原始备份（改动前，12:11:57）：C:\Users\ASUS\Desktop\信息资产（新）xlsx(1).备份_20261208_121157.xlsx
+执行脚本：C:\Users\ASUS\WorkBuddy\2026-12-08-12-09-08\scripts\add_qr_column.py、verify_qr_column.py、strict_check.py
+Python：C:\Users\ASUS\.workbuddy\binaries\python\versions\3.13.12\python.exe（已装 openpyxl 3.1.5、qrcode 8.2、pillow、zxing-cpp）
+
+时间线（请自行用文件时间戳核对，用于判断「校验是否自比」）：
+- 12:11:57 生成备份
+- 12:16:17 脚本产出 out\信息资产（新）xlsx(1).xlsx
+- 12:17 执行 verify_qr_column.py（此时 Desktop 原文件仍是 22 列旧版，SRC=旧版、OUT=新版，是对旧→新的比对）
+- 12:18 用 out 结果覆盖 Desktop 原文件
+
+请核验：
+1 列结构：目标 23 列；F1=二维码；G1..W1 与备份 F1..V1 逐一相同；E1=财政编号
+2 数据完整性：备份每个非空值应在目标映射格（源列 c<=5 映到 c，c>=6 映到 c+1），无丢值/串行/重复
+3 格式保真：数字格式、字体、边框、填充、对齐一致；列宽随列右移；新 F 列四边边框齐全；数据行行高 >=48pt
+4 图片：总数 1254；anchor 全在 F 列(col=5)；有图行集合 == 财政编号有值行集合；362 空编号行无图
+5 内容正确性：用 zxingcpp 全量或抽样独立解码，内容必须与同行 E 列财政编号完全一致
+6 文件健康：zip 完整、关系可解析、无失配
+7 风险：50px/58px 二维码折算 mm 后的实际可扫性、Excel/WPS 兼容性、rels 绝对路径 /xl/media/... 是否规范、362 空编号行的业务处理、浮动图片排序后是否错位
+
+输出：总结论 PASS 或 FAIL + 问题清单（高/中/低）+ 逐项证据。

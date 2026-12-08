@@ -1,0 +1,21 @@
+复审任务：表格成果已按你上一轮的 FAIL 意见修复，请重新独立验收。不要相信执行方结论，自己跑命令核验，逐项给 PASS/FAIL 与证据（命令与数字）。允许你在 C:\Users\ASUS\WorkBuddy\2026-12-08-12-09-08\audit2\ 下写临时脚本；绝不修改被审文件和备份。
+
+被审文件：C:\Users\ASUS\Desktop\信息资产（新）xlsx(1).xlsx（SHA256 应为 4b3f9c7d95401016708a3dbc2293b3ff8cccad4c4a9e4ca72e9a482ec99d2cb3）
+原始备份：C:\Users\ASUS\Desktop\信息资产（新）xlsx(1).备份_20261208_121157.xlsx
+执行脚本：C:\Users\ASUS\WorkBuddy\2026-12-08-12-09-08\scripts\add_qr_column.py（新增 rebuild_cols 在 XML 层重建 <cols>）
+Python：C:\Users\ASUS\.workbuddy\binaries\python\versions\3.13.12\python.exe（openpyxl 3.1.5、qrcode 8.2、pillow、zxing-cpp）
+
+你上一轮判定 FAIL 的根因：openpyxl 对源文件分组列定义（<col min=3 max=5/> 等）生成幻影维度 width=13，保存后实体化为单列覆盖真实组宽，Excel 实测 D/E/I/K/M/O/P/Q 变成 12.38。
+修复方式：不再依赖 openpyxl 列宽，改为解析源文件 <cols> 分组，整体右移一列（min/max>=6 各 +1）后原样写回目标 sheet1.xml，新列插入 <col min=6 max=6 width=12 customWidth=1/>，且不写 style 属性。
+
+请核验：
+1 列结构：23 列；F1=二维码；G1..W1 与备份 F1..V1 逐一相同；E1=财政编号
+2 数据完整性：备份每个非空值应在目标映射格（源列 c<=5 映到 c，c>=6 映到 c+1），无丢值/串行/重复
+3 列宽（重点）：按 XML <cols> 渲染口径逐列展开比较（后续条目覆盖先前），确认无重叠 <col>、无实体化幻影、无 style 覆盖；并用 Excel COM 实测两边 ColumnWidth 对比（你有 Excel）
+4 样式保真：数字格式、字体、边框、填充、对齐与备份一致；新 F 列四边边框齐全；数据行行高 >=48pt
+5 图片：1254 个；anchor 全在 F 列(col=5)；有图行集合 == 财政编号有值行集合；362 空编号行无图
+6 内容：用 zxingcpp 全量独立解码，必须与同行 E 列完全一致
+7 文件健康：zip 完整、关系可解析、无失配
+8 风险：50px/58px（约13.2/15.4mm，0.53mm 每模块）的可扫性定量结论；362 空编号行业务处理；浮动图片 oneCellAnchor 排序后是否错位；静区仅 2 模块；其余你认为的问题
+
+输出：总结论 PASS 或 FAIL + 问题清单（高/中/低）+ 逐项证据。
