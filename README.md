@@ -40,16 +40,23 @@ python label-app/app.py --selftest      # 无界面自检：读表 + 渲染 + �
 
 ```bash
 python -m pip install pyinstaller
+
+# 目录版 + 安装包
 python -m PyInstaller packaging/label_app.spec --noconfirm --distpath dist --workpath build/work
 "%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe" packaging\setup.iss
+
+# 单文件版（免安装）
+python -m PyInstaller packaging/label_app_onefile.spec --noconfirm \
+    --distpath dist/portable --workpath build/work_onefile
 ```
 
 产物：
 
-| 文件 | 说明 |
-|---|---|
-| `dist/资产标签打印工具_v1.0.0_安装包.exe` | 安装包，约 16MB，中文向导 |
-| `dist/资产标签打印工具/` | 免安装绿色版，整个目录拷到 U 盘即可用 |
+| 文件 | 大小 | 说明 |
+|---|---|---|
+| `dist/资产标签打印工具_v1.0.0_安装包.exe` | 16MB | 装到本机，带快捷方式与卸载项 |
+| `dist/资产标签打印工具/` | 45MB | 免安装目录版，整个目录拷走可用 |
+| `dist/portable/资产标签打印工具_单文件版.exe` | 20MB | 单个文件，双击即用；冷启动约 1.8s（每次要解包到临时目录） |
 
 - 默认装到**当前用户**的 `%LOCALAPPDATA%\Programs\资产标签打印工具`，不需要管理员权限；
   向导里可改成「为所有用户安装」，那时才要 UAC
