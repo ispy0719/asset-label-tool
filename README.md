@@ -1,5 +1,7 @@
 # 固定资产标签打印工具
 
+![selftest](https://github.com/ispy0719/asset-label-tool/actions/workflows/selftest.yml/badge.svg)
+
 医院固定资产盘点用：把资产台账 Excel 读进来，按科室 / 地点 / 状态等条件筛出设备，
 生成 60×40mm 标签（信息区 + 二维码），用 203dpi 桌面标签机（ZPL 固件）直接打印。
 
@@ -44,6 +46,13 @@ python label-app/app.py --selftest      # 无界面自检：读表 + 渲染 + �
 
 任何版式改动后都要过：目标 dpi 位图直接解码 + 高斯 0.7 / 阈值 150 劣化模拟解码
 + 7 字段完整 + 全表溢出 0 + 四边 2mm 出血检查。
+
+`scripts/ci_check.py` 把其中能自动化的部分固化下来了：现造一张 4 行小表（含超长型号、
+只有资产编号、两编号全空三种边界），跑读表 → 渲染 → 扫码，CI 每次 push 都会执行。
+
+```bash
+python scripts/ci_check.py        # 全过退出码 0
+```
 
 ## 说明
 
