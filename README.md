@@ -34,6 +34,29 @@ python label-app/app.py                 # 开界面
 python label-app/app.py --selftest      # 无界面自检：读表 + 渲染 + 扫码校验
 ```
 
+## 打包成 exe / 安装包
+
+目标机器**不用装 Python**。需要 PyInstaller 与 Inno Setup 6（仅打包机需要）：
+
+```bash
+python -m pip install pyinstaller
+python -m PyInstaller packaging/label_app.spec --noconfirm --distpath dist --workpath build/work
+"%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe" packaging\setup.iss
+```
+
+产物：
+
+| 文件 | 说明 |
+|---|---|
+| `dist/资产标签打印工具_v1.0.0_安装包.exe` | 安装包，约 16MB，中文向导 |
+| `dist/资产标签打印工具/` | 免安装绿色版，整个目录拷到 U 盘即可用 |
+
+- 默认装到**当前用户**的 `%LOCALAPPDATA%\Programs\资产标签打印工具`，不需要管理员权限；
+  向导里可改成「为所有用户安装」，那时才要 UAC
+- 打印机设置、上次打开的目录写到 `%APPDATA%\AssetLabel\config.json`（装在 Program Files 也能保存）
+- 目标机器仍需装好标签机驱动（ZPL 固件那台），程序只负责发原始 ZPL，不做驱动排版
+- 现场排查：`资产标签打印工具.exe --selftest [某个表.xlsx]`，结果写到 `%TEMP%\assetlabel_selftest.txt`
+
 ## 三个不能动的硬约束
 
 1. 二维码边长按模块数动态算，**最小 18.5mm**（全字段方案 65~85 模块，13.5mm 打出来扫不出）

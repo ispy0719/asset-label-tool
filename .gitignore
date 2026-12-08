@@ -17,6 +17,10 @@ audit2/
 *.xlsm
 *.csv
 
+# 打包产物（用 packaging/ 里的脚本重新生成）
+dist/
+build/
+
 # 工作区内部目录
 .workbuddy/
 .vscode/

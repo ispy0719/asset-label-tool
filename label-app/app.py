@@ -20,7 +20,12 @@ from tkinter import ttk, filedialog, messagebox
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KIT = os.path.join(os.path.dirname(HERE), "label-kit")
-sys.path.insert(0, KIT)
+
+# 打包成 exe 后（PyInstaller）：__file__ 在临时解包目录里，源码位置不可用。
+# 依赖已经随包打进 exe 内部，label-kit 目录只是「源码方式运行」时才需要。
+FROZEN = getattr(sys, "frozen", False)
+if not FROZEN:
+    sys.path.insert(0, KIT)
 
 from PIL import Image, ImageTk                                    # noqa: E402
 from label_renderer import (LabelRenderer, read_any_sheet,         # noqa: E402
@@ -28,7 +33,18 @@ from label_renderer import (LabelRenderer, read_any_sheet,         # noqa: E402
 from zpl_printer import print_labels, list_printers, DEFAULT_PRINTER  # noqa: E402
 import pinyin as py                                                  # noqa: E402
 
-CONFIG_PATH = os.path.join(HERE, "config.json")
+# 配置文件落在可写的地方：源码运行时在程序目录，装成 exe 后放 %APPDATA%
+# （否则装在 Program Files 里普通用户没权限写，保存打印机设置会静默失败）
+if FROZEN:
+    CFG_DIR = os.path.join(os.environ.get("APPDATA")
+                           or os.path.expanduser("~"), "AssetLabel")
+else:
+    CFG_DIR = HERE
+try:
+    os.makedirs(CFG_DIR, exist_ok=True)
+except OSError:
+    CFG_DIR = HERE
+CONFIG_PATH = os.path.join(CFG_DIR, "config.json")
 UI_FONT = "微软雅黑"
 PREVIEW_W, PREVIEW_H = 340, 227          # 预览区尺寸（60:40 比例）
 PRINT_GAP = 2.0                          # 每张之间的间隔秒数
@@ -1157,6 +1173,13 @@ if __name__ == "__main__":
     if "--selftest" in sys.argv:
         # 无界面自检：读表 + 渲染 + 扫码解码，确认核心链路通
         # 用法：python app.py --selftest [某个 Excel]
+        # 打包成 exe 后没有控制台，把结果写到 %TEMP%\assetlabel_selftest.txt，
+        # 现场排查「打不出来」时先看这个文件
+        if FROZEN:
+            log_path = os.path.join(os.environ.get("TEMP", "."),
+                                    "assetlabel_selftest.txt")
+            sys.stdout = sys.stderr = open(log_path, "w",
+                                           encoding="utf-8", buffering=1)
         i = sys.argv.index("--selftest")
         p = (sys.argv[i + 1] if len(sys.argv) > i + 1
              else r"C:\Users\ASUS\Desktop\信息资产（新）xlsx(1).xlsx")
