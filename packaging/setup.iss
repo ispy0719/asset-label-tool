@@ -1,6 +1,6 @@
 ; 资产标签打印工具 —— Inno Setup 安装脚本
 ; 编译：ISCC.exe packaging\setup.iss
-; 产物：dist\资产标签打印工具_v1.0.1_安装包.exe
+; 产物：dist\资产标签打印工具_v1.0.2_安装包.exe
 ;
 ; 默认装到当前用户的 LocalAppData，不需要管理员权限（医院电脑普遍锁管理员），
 ; 安装向导里可以改成"为所有用户安装"，那时才会要 UAC。
@@ -10,7 +10,7 @@
 ; 创建 .lnk 时 IPersistFile::Save 返回 0x80070005 拒绝访问，导致整个安装失败。
 
 #define MyAppName "资产标签打印工具"
-#define MyAppVersion "1.0.1"
+#define MyAppVersion "1.0.2"
 #define MyAppExeName "资产标签打印工具.exe"
 #define MySourceDir "..\dist\资产标签打印工具"
 
@@ -19,8 +19,8 @@ AppId={{8F2C1A34-5B7E-4C61-9A0D-2E7B6C4F1D93}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} {#MyAppVersion}
-AppPublisher=上海市黄浦区香山中医医院 信息科
-VersionInfoVersion=1.0.1.0
+AppPublisher=上海市黄浦区香山中医医院（黄家路院区） 信息科
+VersionInfoVersion=1.0.2.0
 VersionInfoDescription={#MyAppName} 安装程序
 DefaultDirName={autopf}\{#MyAppName}
 DefaultGroupName={#MyAppName}

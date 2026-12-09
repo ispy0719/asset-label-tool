@@ -24,7 +24,7 @@ import qrcode
 
 # ---------------------------------------------------------------- 默认值 ----
 DEFAULT_FONT = r"C:\Windows\Fonts\simhei.ttf"          # 黑体，笔画实，热敏打印不糊
-ORG_DEFAULT = "上海市黄浦区香山中医医院"                # 对外统一机构名（不写院区）
+ORG_DEFAULT = "上海市黄浦区香山中医医院（黄家路院区）"   # 标签机构名（2026-12-09 用户指定带院区）
 HOSPITAL_TAG = "固定资产"
 
 # ------------------------------------------------------ 版面常量（毫米）----
@@ -45,7 +45,7 @@ STEP_2LINE = 2.9            # 型号折两行时收紧
 INDENT = 4.6                # 型号续行缩进（约两字）
 MODEL_LINE_H = 3.1          # 型号行高
 
-MID_RULE_Y = 19.6           # 编号区分隔线
+MID_RULE_Y = 19.6           # 编号区分隔线（已停用，2026-12-09 去掉购置下方横线）
 CZ_LABEL_Y = 20.2
 CZ_VALUE_Y = 21.4
 CZ_LABEL_SZ = 1.5
@@ -270,8 +270,7 @@ class LabelRenderer:
         d.text((mm(X0), mm(y0 + n * MODEL_LINE_H + 0.2)), f"购置：{it['date']}",
                font=font(BODY), fill=0)
 
-        # 编号区
-        d.rectangle([mm(X0), mm(MID_RULE_Y), mm(XR), mm(MID_RULE_Y) + RULE_H], fill=0)
+        # 编号区（2026-12-09 用户要求：去掉购置下方的横线，原横线见 MID_RULE_Y）
 
         # 分批盘点表常常没有财政编号，这时把资产编号提到主标识位，
         # 避免打出一行空白的「财政编号」。

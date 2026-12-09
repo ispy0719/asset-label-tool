@@ -15,7 +15,7 @@ W = int(round(W_MM / 25.4 * DPI))
 H = int(round(H_MM / 25.4 * DPI))
 FONT = r"C:\Windows\Fonts\simhei.ttf"
 
-ORG = "上海市黄浦区香山中医医院"
+ORG = "上海市黄浦区香山中医医院（黄家路院区）"
 BODY = 2.2
 X0, XR = 2.0, 58.0
 CODE_W = 36.0          # 编号区宽度（x 2.0 -> 38.0）
