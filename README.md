@@ -62,6 +62,8 @@ python -m PyInstaller packaging/label_app_onefile.spec --noconfirm \
 | `dist/资产标签打印工具/` | 45MB | 免安装目录版，整个目录拷走可用 |
 | `dist/portable/资产标签打印工具_单文件版.exe` | 21MB | 单个文件，双击即用；冷启动约 1.8s（每次要解包到临时目录） |
 
+- 三个产物已发布到 GitHub Release：<https://github.com/ispy0719/asset-label-tool/releases/tag/v1.0.2>
+  （附件改用英文名 `AssetLabelTool_v1.0.2_Setup/Green/Portable`，因为 GitHub 会把中文文件名替换成下划线）
 - 默认装到**当前用户**的 `%LOCALAPPDATA%\Programs\资产标签打印工具`，不需要管理员权限；
   向导里可改成「为所有用户安装」，那时才要 UAC
 - 打印机设置、上次打开的目录写到 `%APPDATA%\AssetLabel\config.json`（装在 Program Files 也能保存）
