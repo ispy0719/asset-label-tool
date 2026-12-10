@@ -103,7 +103,7 @@ def label_b(mode):
     avail = W_MM - x - 1.8   # 37.4
     y = 8.4
     for field, val, sz in [("科室", MAX["dept"], 2.45), ("名称", MAX["name"], 2.45),
-                           ("型号", MAX["model"], 2.45), ("购置", MAX["date"], 2.45)]:
+                           ("型号", MAX["model"], 2.45), ("入账日期", MAX["date"], 2.45)]:
         draw_text(d, (x, y), f"{field}：{val}", sz, avail, field, mode)
         y += 4.9
     draw_text(d, (x, 27.2), "财政编号", 1.85, avail, "编号标签", mode)
@@ -120,7 +120,7 @@ def label_c(mode):
     y = 7.2
     avail = 56.0
     for field, val in [("科室", MAX["dept"]), ("名称", MAX["name"]),
-                       ("型号", MAX["model"]), ("购置", MAX["date"])]:
+                       ("型号", MAX["model"]), ("入账日期", MAX["date"])]:
         draw_text(d, (2.0, y), f"{field}：{val}", 2.45, avail, field, mode)
         y += 4.9
     d.rectangle([mm(2), mm(25.6), mm(38.0), mm(25.6) + 3], fill=0)

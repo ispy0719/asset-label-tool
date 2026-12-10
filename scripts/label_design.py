@@ -81,7 +81,7 @@ def variant_a():
     text(d, (2.0, 1.9), DATA["org"], 2.6, max_w_mm=W_MM - 4)
     d.rectangle([mm(2), mm(6.4), mm(W_MM - 2), mm(6.4) + 3], fill=0)
     lines = [("科室", DATA["dept"]), ("名称", DATA["name"]),
-             ("型号", DATA["model"]), ("购置", DATA["date"])]
+             ("型号", DATA["model"]), ("入账日期", DATA["date"])]
     y = 8.4
     for k, v in lines:
         text(d, (2.0, y), f"{k}：{v}", 2.45, max_w_mm=37.0)
@@ -102,7 +102,7 @@ def variant_b():
     text(d, (2.6, 26.0), "扫码查询", 1.85, max_w_mm=17.0)
     x, y = 22.4, 8.4
     for k, v in [("科室", DATA["dept"]), ("名称", DATA["name"]),
-                 ("型号", DATA["model"]), ("购置", DATA["date"])]:
+                 ("型号", DATA["model"]), ("入账日期", DATA["date"])]:
         text(d, (x, y), f"{k}：{v}", 2.45, max_w_mm=W_MM - x - 2)
         y += 4.9
     text(d, (x, 27.5), "资产编号", 1.95, max_w_mm=30)
@@ -118,7 +118,7 @@ def variant_c():
     d.rectangle([mm(2), mm(5.4), mm(W_MM - 2), mm(5.4) + 3], fill=0)
     y = 7.2
     for k, v in [("科室", DATA["dept"]), ("名称", DATA["name"]),
-                 ("型号", DATA["model"]), ("购置", DATA["date"])]:
+                 ("型号", DATA["model"]), ("入账日期", DATA["date"])]:
         text(d, (2.0, y), f"{k}：{v}", 2.45, max_w_mm=37.5)
         y += 4.9
     d.rectangle([mm(2), mm(25.6), mm(38.0), mm(25.6) + 3], fill=0)

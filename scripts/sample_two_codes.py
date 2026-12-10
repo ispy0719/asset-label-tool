@@ -159,7 +159,7 @@ def label(it):
         LOG.append(("型号", it["model"], BODY, wmm("型号：" + it["model"], BODY),
                     XR - X0, f"折{n}行" if n > 1 else "FIT"))
 
-    txt(d, (X0, y0 + n * LINE_H + 0.3), f"购置：{it['date']}", BODY, 40.0, "购置")
+    txt(d, (X0, y0 + n * LINE_H + 0.3), f"入账日期：{it['date']}", BODY, 40.0, "入账日期")
 
     # ---- 编号区：财政编号在上，资产编号在下 ----
     d.rectangle([mm(X0), mm(21.9), mm(XR), mm(21.9) + 1.2], fill=0)

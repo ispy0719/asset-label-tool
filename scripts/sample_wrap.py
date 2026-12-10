@@ -166,9 +166,9 @@ def label(it):
         LOG[-1] = ("型号", mtext, BODY, wmm(prefix + mtext, BODY), XR - X0,
                    f"折2行+截断{len(last)-len(s2)}字")
 
-    # 购置行：紧跟型号最后一行
+    # 入账日期行：紧跟型号最后一行
     yq = y0 + nlines * LINE_H + 0.4
-    txt(d, (X0, yq), f"购置：{it['date']}", BODY, 40.0, "购置")
+    txt(d, (X0, yq), f"入账日期：{it['date']}", BODY, 40.0, "入账日期")
 
     # 编号区
     d.rectangle([mm(X0), mm(25.4), mm(37.0), mm(25.4) + 1.5], fill=0)

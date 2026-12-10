@@ -38,14 +38,14 @@ HEADER_Y = 1.5
 RULE_Y = 4.2                # 页眉分隔线
 RULE_H = 1.2
 
-BODY = 2.2                  # 正文字号（科室/名称/型号/购置）
+BODY = 2.2                  # 正文字号（科室/名称/型号/入账日期）
 BODY_TOP = 5.0
 STEP_1LINE = 3.4            # 型号单行时的正文行距
 STEP_2LINE = 2.9            # 型号折两行时收紧
 INDENT = 4.6                # 型号续行缩进（约两字）
 MODEL_LINE_H = 3.1          # 型号行高
 
-MID_RULE_Y = 19.6           # 编号区分隔线（已停用，2026-12-09 去掉购置下方横线）
+MID_RULE_Y = 19.6           # 编号区分隔线（已停用，2026-12-09 去掉日期行下方横线）
 CZ_LABEL_Y = 20.2
 CZ_VALUE_Y = 21.4
 CZ_LABEL_SZ = 1.5
@@ -143,7 +143,7 @@ class LabelRenderer:
                 f"科室：{it['dept']}\n"
                 f"名称：{it['name']}\n"
                 f"型号：{it['model']}\n"
-                f"购置：{it['date']}\n"
+                f"入账日期：{it['date']}\n"
                 f"财政编号：{it['cz']}\n"
                 f"资产编号：{it['zc']}")
 
@@ -267,10 +267,10 @@ class LabelRenderer:
                          mm(y0 + (n - 1) * MODEL_LINE_H + MODEL_LINE_H)], fill=255)
             d.text((mm(X0 + INDENT), mm(y0 + (n - 1) * MODEL_LINE_H)), s2 + "…",
                    font=font(BODY), fill=0)
-        d.text((mm(X0), mm(y0 + n * MODEL_LINE_H + 0.2)), f"购置：{it['date']}",
+        d.text((mm(X0), mm(y0 + n * MODEL_LINE_H + 0.2)), f"入账日期：{it['date']}",
                font=font(BODY), fill=0)
 
-        # 编号区（2026-12-09 用户要求：去掉购置下方的横线，原横线见 MID_RULE_Y）
+        # 编号区（2026-12-09 用户要求：去掉日期行下方的横线，原横线见 MID_RULE_Y）
 
         # 分批盘点表常常没有财政编号，这时把资产编号提到主标识位，
         # 避免打出一行空白的「财政编号」。
@@ -336,7 +336,8 @@ COLUMN_ALIASES = {
     "loc":   ["存放地点", "存放位置", "地点", "位置"],
     "model": ["规格型号", "型号", "规格"],
     "date":  ["入账日期", "购置日期", "购入日期", "购建日期", "日期"],
-    # 以下四项标签版面上不打，只用于程序里做筛选联动
+    # 以下五项标签版面上不打，只用于程序里做筛选联动
+    "owner": ["归属", "资产归属", "归属类别", "设备归属"],
     "mgmt":  ["管理部门", "归口部门", "归口科室", "管理科室"],
     "status": ["使用状况", "使用状态", "资产状况", "资产状态", "使用情况"],
     "cat":   ["资产分类代码", "资产分类编码", "分类代码", "分类编码"],
@@ -482,6 +483,7 @@ def read_any_sheet(path: str, sheet: str = None, header_scan: int = 15) -> tuple
             "dept": merge_dept(get("dept"), get("loc")),
             "dept_raw": get("dept"),   # 只含使用部门，供按科室筛选
             "loc_raw": get("loc"),
+            "owner": get("owner"),     # 归属（不上标签，仅供筛选：信息/后勤/…）
             "mgmt": get("mgmt"),       # 管理部门（不上标签，仅供筛选）
             "status": get("status"),   # 使用状况
             "cat": get("cat"),         # 资产分类代码
@@ -565,7 +567,7 @@ def verify(img, expect: str) -> dict:
     r2 = zxingcpp.read_barcodes(deg)
     t1 = r1[0].text if r1 else None
     t2 = r2[0].text if r2 else None
-    fields = sum(1 for k in ("医院", "科室", "名称", "型号", "购置", "财政编号", "资产编号")
+    fields = sum(1 for k in ("医院", "科室", "名称", "型号", "入账日期", "财政编号", "资产编号")
                  if f"{k}：" in (t1 or ""))
     return {"raw": t1, "degraded": t2,
             "ok_raw": t1 == expect, "ok_degraded": t2 == expect,

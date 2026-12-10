@@ -95,7 +95,7 @@ def label_c(it, note=""):
     y = 7.0
     avail = 56.0
     rows = [("科室", it["dept"]), ("名称", it["name"]),
-            ("型号", it["model"]), ("购置", it["date"])]
+            ("型号", it["model"]), ("入账日期", it["date"])]
     for k, v in rows:
         txt(d, (2.0, y), f"{k}：{v}", 2.4, avail, k)
         y += 4.5

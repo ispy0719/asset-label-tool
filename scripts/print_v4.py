@@ -69,7 +69,7 @@ def verify(it):
         "raw": t1, "degraded": t2,
         "ok_raw": t1 == exp,
         "ok_degraded": t2 == exp,
-        "fields": sum(1 for k in ("医院", "科室", "名称", "型号", "购置", "财政编号", "资产编号")
+        "fields": sum(1 for k in ("医院", "科室", "名称", "型号", "入账日期", "财政编号", "资产编号")
                       if f"{k}：" in (t1 or "")),
     }
 

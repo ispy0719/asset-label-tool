@@ -57,7 +57,7 @@ def qr_payload(it):
             f"科室：{it['dept']}\n"
             f"名称：{it['name']}\n"
             f"型号：{it['model']}\n"
-            f"购置：{it['date']}\n"
+            f"入账日期：{it['date']}\n"
             f"财政编号：{it['cz']}\n"
             f"资产编号：{it['zc']}")
 
@@ -179,7 +179,7 @@ def label(it):
                      mm(y0 + (n - 1) * 3.1 + 3.1)], fill=255)
         d.text((mm(X0 + 4.6), mm(y0 + (n - 1) * 3.1)), s2 + "…",
                font=font(BODY), fill=0)
-    d.text((mm(X0), mm(y0 + n * 3.1 + 0.2)), f"购置：{it['date']}",
+    d.text((mm(X0), mm(y0 + n * 3.1 + 0.2)), f"入账日期：{it['date']}",
            font=font(BODY), fill=0)
 
     # ---- 编号区 ----

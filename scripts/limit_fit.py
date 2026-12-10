@@ -90,7 +90,7 @@ def label_b():
     avail = W_MM - x - 1.6          # 37.8
     y = 7.8
     rows = [("科室", MAX["dept"] + "（" + MAX["loc"] + "）"),
-            ("名称", MAX["name"]), ("型号", MAX["model"]), ("购置", MAX["date"])]
+            ("名称", MAX["name"]), ("型号", MAX["model"]), ("入账日期", MAX["date"])]
     for k, v in rows:
         txt(d, (x, y), f"{k}：{v}", 2.3, avail, k)
         y += 4.4
@@ -111,7 +111,7 @@ def label_c():
     y = 7.0
     avail = 56.0
     for k, v in [("科室", MAX["dept"] + "（" + MAX["loc"] + "）"),
-                 ("名称", MAX["name"]), ("型号", MAX["model"]), ("购置", MAX["date"])]:
+                 ("名称", MAX["name"]), ("型号", MAX["model"]), ("入账日期", MAX["date"])]:
         txt(d, (2.0, y), f"{k}：{v}", 2.4, avail, k)
         y += 4.5
     d.rectangle([mm(2), mm(25.2), mm(37.0), mm(25.2) + 1.5], fill=0)

@@ -52,6 +52,7 @@ PRINT_GAP = 2.0                          # 每张之间的间隔秒数
 # 筛选维度：(字段键, 框前的字样, 空着时的占位, 框宽)
 # 占位统一写「全部」，框前字样已经说明了是什么，写全「全部管理部门」反而挤掉真实值
 FILTERS = [
+    ("owner",    "归属", "全部", 10),
     ("mgmt",     "管理部门", "全部", 11),
     ("dept_raw", "使用部门", "全部", 14),
     ("loc_raw",  "存放地点", "全部", 13),
@@ -60,16 +61,20 @@ FILTERS = [
     ("model",    "规格型号", "全部", 14),
 ]
 NO_LOC = "（未填地点）"
+NO_OWNER = "（未填归属）"
 NO_DEPT = "（未填使用部门）"
 NO_MGMT = "（未填管理部门）"
 NO_STATUS = "（未填使用状况）"
 NO_CAT = "（未填资产分类）"
 NO_MODEL = "（未填规格型号）"
-EMPTY_LABEL = {"mgmt": NO_MGMT, "dept_raw": NO_DEPT, "loc_raw": NO_LOC,
-               "status": NO_STATUS, "cat": NO_CAT, "model": NO_MODEL}
+EMPTY_LABEL = {"owner": NO_OWNER, "mgmt": NO_MGMT, "dept_raw": NO_DEPT,
+               "loc_raw": NO_LOC, "status": NO_STATUS, "cat": NO_CAT,
+               "model": NO_MODEL}
 
 # 上下级关系：上级一变，下级里不可能的值自动退回「全部」
 CHILDREN = {
+    # 归属是全院最顶层分类（信息 / 后勤 / 其它…），一变下面全都收窄
+    "owner": {"mgmt", "dept_raw", "loc_raw", "status", "cat", "model"},
     "mgmt": {"dept_raw", "loc_raw"},   # 管理部门 管着 使用部门，使用部门 管着 存放地点
     "dept_raw": {"loc_raw"},
     "cat": {"model"},                  # 资产分类 收窄 规格型号
@@ -81,8 +86,9 @@ ALWAYS_ALL = {"status"}
 
 # 搜索联想选中某条时，如果它属于某个筛选维度，就落到那个筛选框里（结果精确）
 SUG_TO_FILTER = {
-    "管理部门": "mgmt", "使用部门": "dept_raw", "存放地点": "loc_raw",
-    "使用状况": "status", "资产分类": "cat", "规格型号": "model",
+    "归属": "owner", "管理部门": "mgmt", "使用部门": "dept_raw",
+    "存放地点": "loc_raw", "使用状况": "status", "资产分类": "cat",
+    "规格型号": "model",
 }
 
 
@@ -532,7 +538,7 @@ class App(tk.Tk):
         det = ttk.LabelFrame(right, text="字段", padding=8)
         det.pack(fill="both", expand=True, pady=(8, 0))
         self.det = {}
-        for i, key in enumerate(("科室", "名称", "型号", "购置", "财政编号", "资产编号")):
+        for i, key in enumerate(("科室", "名称", "型号", "入账日期", "财政编号", "资产编号")):
             ttk.Label(det, text=key, style="Hint.TLabel").grid(
                 row=i, column=0, sticky="nw", padx=(0, 6), pady=1)
             v = ttk.Label(det, text="", wraplength=250, justify="left",
@@ -679,7 +685,8 @@ class App(tk.Tk):
     # 候选来源与标签上能看到的字段一致：编号、名称、型号、部门、地点、分类。
     # 只从「当前筛选条件下还有的」里出，所以联想出来的每一条点进去都真的有结果。
     SUG_KINDS = [("zc", "资产编号"), ("cz", "财政编号"), ("name", "资产名称"),
-                 ("model", "规格型号"), ("dept_raw", "使用部门"),
+                 ("model", "规格型号"), ("owner", "归属"),
+                 ("mgmt", "管理部门"), ("dept_raw", "使用部门"),
                  ("loc_raw", "存放地点"), ("cat", "资产分类")]
     _SUG_SKIP = ("Up", "Down", "Left", "Right", "Home", "End", "Return",
                  "Escape", "Tab", "Shift_L", "Shift_R", "Control_L",
@@ -867,7 +874,7 @@ class App(tk.Tk):
             return True
         # 存放地点也算：打 jf 想找「机房」里那批设备时，名称里往往没有「机房」两个字
         return any(py.hit(r.get(k) or "", kw)
-                   for k in ("name", "dept", "loc_raw", "model"))
+                   for k in ("name", "dept", "loc_raw", "model", "owner", "mgmt"))
 
     def _row_ok_nonkw(self, r) -> bool:
         """六个筛选框都满足、但不看搜索词 —— 联想的候选只从这里出。"""
@@ -1006,7 +1013,7 @@ class App(tk.Tk):
             self.lbl_qr.configure(text="二维码校验 ✗ 请检查该行数据")
 
         for k, lab in (("科室", r["dept"]), ("名称", r["name"]),
-                       ("型号", r["model"] or "（空）"), ("购置", r["date"]),
+                       ("型号", r["model"] or "（空）"), ("入账日期", r["date"]),
                        ("财政编号", r["cz"]), ("资产编号", r["zc"] or "（空）")):
             self.det[k].configure(text=lab)
         if len(sel) > 1:
