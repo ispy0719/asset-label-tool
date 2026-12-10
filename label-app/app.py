@@ -456,7 +456,9 @@ class App(tk.Tk):
         mid.pack(fill="both", expand=True)
 
         left = ttk.Frame(mid)
-        left.pack(side="left", fill="both", expand=True)
+        # 注意：left 不能先 pack。左侧列表请求宽度（列宽合计 854）在 1280 屏上会把
+        # 右侧预览区挤到窗口外，导致「标签预览」被裁掉一截。改为等 right 占好
+        # 340px 之后再把 left 放入剩余空间，窄屏下列表改用横向滚动条，预览始终完整。
 
         # 两行筛选：上一行是「在哪」，下一行是「是什么」，都能打字联想、互相联动
         self.fbox = {}
@@ -524,9 +526,10 @@ class App(tk.Tk):
         self.tree.tag_configure("warn", foreground="#b00020")
         self.tree.bind("<<TreeviewSelect>>", self.on_select)
 
-        # 右侧预览
+        # 右侧预览（先占位，保证 1280 窄屏下不被列表挤掉）
         right = ttk.Frame(mid, padding=(12, 0, 0, 0))
         right.pack(side="right", fill="y")
+        left.pack(side="left", fill="both", expand=True)
         ttk.Label(right, text="标签预览", style="Title.TLabel").pack(anchor="w")
         self.cv = tk.Canvas(right, width=PREVIEW_W, height=PREVIEW_H,
                             bg="#f2f2f2", highlightthickness=1,

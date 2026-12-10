@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>资产标签打印工具 · 使用说明书 v1.0.3</title>
+<style>
+  :root{
+    --ink:#1c2430; --ink-2:#3d4a5c; --muted:#6b7787;
+    --line:#dde2e9; --line-2:#eef1f5;
+    --brand:#1f3a5f; --brand-2:#2f6f8f; --accent:#b45309;
+    --bg:#edf0f4; --card:#ffffff; --soft:#f6f8fa;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font:15px/1.9 "Microsoft YaHei","PingFang SC","Source Han Sans SC","Noto Sans CJK SC",sans-serif;
+  }
+  .toolbar{
+    position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:14px;
+    padding:10px 20px; background:rgba(31,58,95,.96); color:#fff;
+    font-size:13px; backdrop-filter:blur(6px);
+  }
+  .toolbar b{font-weight:600; letter-spacing:.4px}
+  .toolbar .sp{flex:1}
+  .toolbar button{
+    font:inherit; color:#1f3a5f; background:#fff; border:0; border-radius:6px;
+    padding:6px 14px; cursor:pointer;
+  }
+  .toolbar button:hover{background:#e8eef6}
+  .layout{
+    display:grid; grid-template-columns:196px minmax(0,900px); gap:30px;
+    max-width:1160px; margin:26px auto 60px; align-items:start;
+  }
+  .toc{
+    position:sticky; top:70px; font-size:13px; line-height:1.65;
+    background:var(--card); border:1px solid var(--line); border-radius:10px;
+    padding:16px 14px; max-height:calc(100vh - 100px); overflow:auto;
+  }
+  .toc h4{margin:0 0 10px; font-size:12px; letter-spacing:1px; color:var(--muted); font-weight:600}
+  .toc a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 0 3px 6px; border-left:2px solid transparent}
+  .toc a:hover{color:var(--brand-2); border-left-color:var(--brand-2)}
+  .page{
+    background:var(--card); border-radius:12px; padding:54px 62px 46px;
+    box-shadow:0 1px 2px rgba(20,40,70,.06), 0 12px 34px rgba(20,40,70,.07);
+  }
+
+  /* ---------- 封面 ---------- */
+  .cover{padding-bottom:30px; border-bottom:3px solid var(--brand); margin-bottom:34px}
+  .kicker{font-size:12px; letter-spacing:3px; color:var(--brand-2); font-weight:600; margin-bottom:14px}
+  h1{margin:0 0 10px; font-size:34px; line-height:1.35; letter-spacing:.5px; color:var(--brand); font-weight:700}
+  .sub{margin:0 0 22px; font-size:16px; color:var(--ink-2)}
+  .meta{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 26px; font-size:13px; color:var(--muted); max-width:640px}
+  .meta div{padding:4px 0; border-bottom:1px dashed var(--line)}
+  .meta b{color:var(--ink-2); font-weight:600; margin-right:8px}
+
+  /* ---------- 标题与正文 ---------- */
+  h2{
+    margin:44px 0 14px; font-size:22px; color:var(--brand); font-weight:700;
+    padding-bottom:8px; border-bottom:1px solid var(--line);
+    display:flex; align-items:center; gap:10px; break-after:avoid;
+  }
+  h2 .num{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:28px; height:28px; border-radius:7px; background:var(--brand); color:#fff;
+    font-size:14px; font-weight:600; flex:none;
+  }
+  h2,h3{scroll-margin-top:64px}
+  h3{margin:26px 0 8px; font-size:16px; color:var(--ink); font-weight:700; break-after:avoid}
+  h4{margin:18px 0 6px; font-size:14px; color:var(--ink-2); font-weight:700; break-after:avoid}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0 8px 22px; padding:0}
+  li{margin:4px 0}
+  strong{color:var(--ink); font-weight:700}
+  code{
+    font-family:"Cascadia Mono",Consolas,"Courier New",monospace; font-size:12.5px;
+    background:#f2f5f8; border:1px solid #e3e8ee; border-radius:4px; padding:1px 5px; color:#33465c;
+  }
+  .lead{font-size:15px; color:var(--ink-2)}
+
+  /* ---------- 表格 ---------- */
+  table{width:100%; border-collapse:collapse; margin:12px 0 16px; font-size:13.5px; line-height:1.7}
+  th,td{border:1px solid var(--line); padding:8px 10px; vertical-align:top; text-align:left}
+  th{background:#f2f5f9; color:var(--brand); font-weight:600; white-space:nowrap}
+  tbody tr:nth-child(even) td{background:#fbfcfd}
+  td code{white-space:nowrap}
+  tr{break-inside:avoid}
+  table{break-inside:avoid}
+  .mini{display:block; font-size:12px; color:var(--muted); font-weight:400; margin-top:2px; line-height:1.5}
+
+  /* ---------- 提示块 ---------- */
+  .note,.warn,.tip{
+    border-left:4px solid var(--brand-2); background:#f4f8fb;
+    padding:10px 14px; margin:12px 0; border-radius:0 6px 6px 0; font-size:13.8px;
+  }
+  .warn{border-left-color:var(--accent); background:#fdf7f0}
+  .tip{border-left-color:#8a97a8; background:var(--soft)}
+  .note b,.warn b,.tip b{display:inline-block; margin-right:6px}
+
+  /* ---------- 图 ---------- */
+  figure{margin:16px 0 20px; break-inside:avoid}
+  figure img{display:block; width:100%; height:auto; border:1px solid var(--line); border-radius:6px; background:#fff}
+  figcaption{margin-top:8px; font-size:12.5px; color:var(--muted); text-align:center; line-height:1.6}
+  .shot{position:relative}
+  .pin{
+    position:absolute; width:25px; height:25px; margin:-12px 0 0 -12px;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--brand); color:#fff; border:2px solid #fff; border-radius:50%;
+    font-size:12px; font-weight:700; box-shadow:0 1px 4px rgba(0,0,0,.25);
+  }
+  .tight img{max-width:420px; margin:0 auto}
+
+  /* ---------- 步骤卡 ---------- */
+  .steps{display:grid; gap:10px; margin:14px 0 18px; counter-reset:st}
+  .step{
+    display:grid; grid-template-columns:34px minmax(0,1fr); gap:12px; align-items:start;
+    border:1px solid var(--line); border-radius:8px; padding:12px 14px; background:#fff;
+  }
+  .step::before{
+    counter-increment:st; content:counter(st);
+    display:flex; align-items:center; justify-content:center;
+    width:30px; height:30px; border-radius:50%; background:#eaf1f8; color:var(--brand);
+    font-weight:700; font-size:14px;
+  }
+  .step b{display:block; font-size:14.5px; margin-bottom:2px}
+  .step span{font-size:13.5px; color:var(--ink-2); line-height:1.7}
+
+  /* ---------- 级联图 ---------- */
+  .cascade{
+    display:grid; gap:10px; margin:14px 0; font-size:13.5px;
+    border:1px solid var(--line); border-radius:8px; padding:16px; background:#fbfcfe;
+  }
+  .lv{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .lv .tag{
+    flex:none; width:92px; text-align:center; padding:6px 8px; border-radius:6px;
+    background:#eaf1f8; color:var(--brand); font-weight:700; font-size:13px;
+  }
+  .lv .to{color:var(--muted); font-size:12px}
+  .lv .set{color:var(--ink-2)}
+  .lv .set i{font-style:normal; color:var(--brand-2)}
+
+  /* ---------- FAQ ---------- */
+  details{border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin:8px 0; background:#fff}
+  details summary{cursor:pointer; font-weight:600; font-size:14px; color:var(--ink); list-style:none}
+  details summary::-webkit-details-marker{display:none}
+  details summary::before{content:"Q "; color:var(--brand-2); font-weight:700}
+  details[open]{background:#fbfcfe}
+  details p{font-size:13.5px; color:var(--ink-2); margin:8px 0 2px 18px}
+
+  footer{margin-top:48px; padding-top:16px; border-top:1px solid var(--line); font-size:12px; color:var(--muted); display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap}
+
+  @media (max-width:1080px){
+    .layout{grid-template-columns:minmax(0,1fr); max-width:940px; padding:0 14px}
+    .toc{display:none}
+    .page{padding:36px 28px}
+    h1{font-size:27px}
+  }
+  @media (max-width:820px){
+    .page{padding:26px 18px}
+    table{font-size:12.5px}
+    th,td{padding:6px 8px}
+    .meta{grid-template-columns:minmax(0,1fr)}
+    figure img{border-radius:4px}
+    .pin{width:22px; height:22px; margin:-11px 0 0 -11px; font-size:11px}
+  }
+  @media print{
+    @page{size:A4; margin:16mm 15mm}
+    body{background:#fff; font-size:10.5pt; line-height:1.75}
+    .toolbar,.toc{display:none!important}
+    .layout{display:block; max-width:none; margin:0}
+    .page{box-shadow:none; border-radius:0; padding:0}
+    h1{font-size:24pt}
+    h2{font-size:15pt; margin-top:22pt}
+    h3{font-size:12pt}
+    figure img{border-color:#c8ced6}
+    a{color:inherit; text-decoration:none}
+    details{border:0; padding:4px 0; margin:6px 0}
+    details summary{cursor:default}
+    details p{margin-left:0}
+    .cover{break-after:page}
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar no-print">
+  <b>资产标签打印工具 · 使用说明书</b>
+  <span>v1.0.3</span>
+  <span class="sp"></span>
+  <button type="button" onclick="window.print()">打印 / 存为 PDF</button>
+</div>
+
+<div class="layout">
+<nav class="toc">
+  <h4>目 录</h4>
+  <a href="#s1">1 工具简介</a>
+  <a href="#s2">2 快速开始</a>
+  <a href="#s3">3 界面总览</a>
+  <a href="#s4">4 文件区</a>
+  <a href="#s5">5 筛选区</a>
+  <a href="#s5-1">5.1 搜索框与联想</a>
+  <a href="#s5-2">5.2 七个筛选框</a>
+  <a href="#s5-3">5.3 多选面板</a>
+  <a href="#s5-4">5.4 级联与自动回退</a>
+  <a href="#s5-5">5.5 清空 / 全选 / 反选</a>
+  <a href="#s6">6 资产列表</a>
+  <a href="#s7">7 标签预览</a>
+  <a href="#s8">8 打印区</a>
+  <a href="#s9">9 典型场景</a>
+  <a href="#s10">10 数据表要求</a>
+  <a href="#s11">11 常见问题</a>
+  <a href="#s12">12 附录</a>
+</nav>
+
+<main class="page">
+
+<header class="cover">
+  <div class="kicker">产 品 使 用 说 明 书</div>
+  <h1>资产标签打印工具</h1>
+  <p class="sub">60 × 40 mm 固定资产标签 · 分批盘点筛选 · 二维码校验 · 直接打印</p>
+  <div class="meta">
+    <div><b>版本</b>v1.0.3</div>
+    <div><b>适用</b>固定资产标签制作与补打</div>
+    <div><b>编制</b>上海市黄浦区香山中医医院 · 信息科</div>
+    <div><b>更新</b>2026-12-10</div>
+  </div>
+  <p class="tip" style="margin-top:20px">本文所有截图均取自 v1.0.3 实际运行界面，示例台账为 1254 行演示数据（行数与各维度台数分布沿用真实台账，字段值已全部虚构）。文中「筛选框」「按钮」的名称与界面文字完全一致，可对照操作。</p>
+  <p class="warn" style="margin-top:8px"><b>数据脱敏说明</b>本文用于内部培训与外部分发，按信息安全要求，文中所有截图与示例均为<strong>虚构演示数据</strong>：财政编号、资产编号、科室、存放地点、资产名称、规格型号、入账日期、金额已<strong>全部</strong>替换为演示值（如 <code>310101E00000000000000001</code>、<code>06-00-0-0-00-0000-0001</code>、「网络安全设备」、「星海：XH-1000」）。<strong>图片中的二维码同样编码演示数据，扫码只能得到上述虚构内容，无法指向任何真实设备。</strong>截图中的信息不可用于实物核对，实际打印请以台账为准。</p>
+</header>
+
+<!-- ============================================================ 1 -->
+<h2 id="s1"><span class="num">1</span>工具简介</h2>
+<p class="lead">这是一个在 Windows 上运行的桌面小工具：读入一份资产台账（Excel / CSV），按归属、部门、地点等条件筛选，把选中的设备打成 60 × 40 mm 的热敏标签。每张标签带一个二维码，扫码即可读出标签上的全部信息。</p>
+
+<h3>能做什么</h3>
+<ul>
+  <li>读台账后自动识别表头，不需要固定列顺序，也不要求表头在第 1 行。</li>
+  <li>七个维度筛选 + 关键字搜索，支持多选、上下级联动、拼音首字母。</li>
+  <li>打印前逐张校验二维码，任何一张不合格就整批中止，不会打出废标签。</li>
+  <li>可只打印选中行，也可打印当前筛选结果；可导出 300dpi PNG 存档或送印。</li>
+</ul>
+
+<h3>一张标签包含什么</h3>
+<p>标签版面固定为：页眉（医院名称 + 「固定资产」）、科室、名称、型号、入账日期、财政编号（主标识，24 位分两行）、资产编号（次标识）、右下角二维码。二维码内容为以下 7 行文本，与标签正文一致：</p>
+<table>
+  <thead><tr><th style="width:96px">字段</th><th>示例</th></tr></thead>
+  <tbody>
+    <tr><td>医院</td><td>上海市黄浦区香山中医医院（黄家路院区）</td></tr>
+    <tr><td>科室</td><td>信息科</td></tr>
+    <tr><td>名称</td><td>网络安全设备</td></tr>
+    <tr><td>型号</td><td>星海：XH-1000</td></tr>
+    <tr><td>入账日期</td><td>2024-11-26</td></tr>
+    <tr><td>财政编号</td><td>310101E00000000000000001</td></tr>
+    <tr><td>资产编号</td><td>06-00-0-0-00-0000-0001</td></tr>
+  </tbody>
+</table>
+
+<h3>三种发行版本</h3>
+<table>
+  <thead><tr><th style="width:150px">版本</th><th style="width:150px">适合场景</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td><strong>安装包</strong><span class="mini">安装程序 .exe</span></td><td>固定办公电脑</td><td>安装后生成开始菜单与桌面快捷方式，可从系统「应用」中卸载</td></tr>
+    <tr><td><strong>绿色版</strong><span class="mini">解压即用的文件夹</span></td><td>无管理员权限、U 盘携带</td><td>不写注册表，删除文件夹即完成移除</td></tr>
+    <tr><td><strong>单文件版</strong><span class="mini">单个 .exe（约 22 MB）</span></td><td>临时借用他人电脑</td><td>启动时先解压到临时目录，冷启动比前两种多 1～2 秒</td></tr>
+  </tbody>
+</table>
+<div class="note"><b>提示</b>三个版本功能完全相同，区别只在安装方式。日常在固定电脑上使用，建议装安装包；临时去别的科室补打，用单文件版。</div>
+
+<!-- ============================================================ 2 -->
+<h2 id="s2"><span class="num">2</span>快速开始</h2>
+<div class="steps">
+  <div class="step"><div><b>打开工具</b><span>双击桌面快捷方式或 exe；也可以把 Excel 文件直接拖到 exe 图标上，打开后自动载入。</span></div></div>
+  <div class="step"><div><b>选择台账</b><span>点左上角「选择 Excel 文件…」，选中本次要打印的表（.xlsx / .xlsm / .csv）。读入后台数、工作表、表头行会显示在文件名右侧。</span></div></div>
+  <div class="step"><div><b>筛出要打的设备</b><span>用搜索框和七个筛选框缩小范围，左侧列表只剩目标设备。框里显示「全部」表示该条件不生效。</span></div></div>
+  <div class="step"><div><b>核对预览</b><span>点左侧任意一行，右侧显示这张标签的实际效果。确认二维码校验提示为「✓ 7/7 字段可解」。</span></div></div>
+  <div class="step"><div><b>打印或导出</b><span>要打部分就先在列表里选中（Ctrl / Shift 多选），点「打印选中」；要打当前全部，点「打印全部（当前列表）」；只想要图片，点「导出 PNG…」。</span></div></div>
+</div>
+<div class="warn"><b>注意</b>「打印全部」打的是<strong>当前筛选后的列表</strong>，不是整张台账。打印前请先看右下角计数「筛选出 N 台（共 M 台）」，确认范围。</div>
+
+<!-- ============================================================ 3 -->
+<h2 id="s3"><span class="num">3</span>界面总览</h2>
+<p>主界面分为六个区域，从上到下、从左到右依次为：文件区、筛选区、资产列表、标签预览、打印区、日志区。</p>
+
+<figure>
+  <div class="shot">
+    <img src="images/ui_overview.png" alt="主界面总览">
+    <span class="pin" style="left:14%; top:5.5%">1</span>
+    <span class="pin" style="left:23%; top:11.5%">2</span>
+    <span class="pin" style="left:39%; top:31%">3</span>
+    <span class="pin" style="left:78%; top:19%">4</span>
+    <span class="pin" style="left:56%; top:74%">5</span>
+    <span class="pin" style="left:39%; top:85%">6</span>
+  </div>
+  <figcaption>图 3-1　主界面总览（已载入 1254 台台账，选中第一行）</figcaption>
+</figure>
+
+<table>
+  <thead><tr><th style="width:56px">编号</th><th style="width:100px">区域</th><th>作用</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>文件区</td><td>选择 Excel、显示当前文件名与读取概况（台数、工作表、表头行、跳过行、缺列）</td></tr>
+    <tr><td>2</td><td>筛选区</td><td>搜索框 + 七个筛选框 + 清空 / 全选 / 反选 + 结果计数</td></tr>
+    <tr><td>3</td><td>资产列表</td><td>当前筛选结果，一行一台；点行即在右侧预览</td></tr>
+    <tr><td>4</td><td>标签预览</td><td>标签实际效果、二维码校验结果、六个字段的明细</td></tr>
+    <tr><td>5</td><td>打印区</td><td>打印机选择、校验开关、导出、打印选中 / 打印全部、停止、进度</td></tr>
+    <tr><td>6</td><td>日志区</td><td>读取、打印、导出、停止、出错的过程记录，排查问题时先看这里</td></tr>
+  </tbody>
+</table>
+
+<!-- ============================================================ 4 -->
+<h2 id="s4"><span class="num">4</span>文件区</h2>
+<table>
+  <thead><tr><th style="width:170px">控件</th><th>含义与功能</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>选择 Excel 文件…</strong></td>
+      <td>打开文件选择对话框，支持 <code>.xlsx</code>、<code>.xlsm</code>、<code>.csv</code>。程序会在前 15 行内自动寻找表头，记住上一次打开的目录。老的 <code>.xls</code> 不支持，请先用 Excel 另存为 <code>.xlsx</code>。</td>
+    </tr>
+    <tr>
+      <td><strong>文件名</strong></td>
+      <td>当前载入的台账文件名；未载入时显示「未选择文件」。</td>
+    </tr>
+    <tr>
+      <td><strong>概况文字</strong></td>
+      <td>形如「1254 台 · sheet「Sheet1」· 表头第 1 行」。若台账存在以下情况会追加提示：<br>
+        · <code>N 台无财政编号</code>：这些设备只有资产编号，标签会把资产编号顶到主标识位置；<br>
+        · <code>跳过 N 行</code>：财政编号与资产编号都为空的行，无法出标签，已跳过；<br>
+        · <code>缺列：…</code>：台账缺少某个字段列，标签对应行会留空。</td>
+    </tr>
+  </tbody>
+</table>
+<div class="tip"><b>拖拽打开</b>把 Excel 文件拖到 exe、桌面快捷方式或「启动标签打印工具.bat」上，程序会直接打开并载入该文件，省去一次选择。</div>
+
+<!-- ============================================================ 5 -->
+<h2 id="s5"><span class="num">5</span>筛选区</h2>
+<p>筛选区由<strong>一个搜索框</strong>和<strong>七个筛选框</strong>组成，所有条件同时生效（取交集）。搜索框负责「模糊找」，筛选框负责「精确定位」，两者可以叠加使用。</p>
+
+<h3 id="s5-1">5.1 搜索框与联想</h3>
+<p>搜索框位于筛选区第一行最左侧。输入文字后立即筛选，<strong>不需要按回车</strong>。</p>
+
+<h4>匹配范围</h4>
+<table>
+  <thead><tr><th style="width:150px">匹配字段</th><th>匹配方式</th></tr></thead>
+  <tbody>
+    <tr><td>财政编号、资产编号</td><td>包含即命中，不区分大小写</td></tr>
+    <tr><td>资产名称、使用部门、存放地点、规格型号、归属、管理部门</td><td>中文按「包含」匹配；也可用拼音首字母，按「开头」匹配</td></tr>
+  </tbody>
+</table>
+
+<h4>候选联想</h4>
+<p>输入时，搜索框下方会自动弹出候选列表，每行格式为「值 · 类型」，类型标明它属于资产编号、财政编号、资产名称、规格型号、归属、管理部门、使用部门、存放地点还是资产分类。候选最多 9 条，较短的词排在前面。</p>
+
+<figure>
+  <img src="images/ui_pinyin_suggest.png" alt="搜索框拼音联想">
+  <figcaption>图 5-1　输入 <code>xxk</code> 后弹出候选，「信息科」分别以管理部门、使用部门、存放地点三种类型出现</figcaption>
+</figure>
+
+<table>
+  <thead><tr><th style="width:130px">操作</th><th>结果</th></tr></thead>
+  <tbody>
+    <tr><td>↑ / ↓</td><td>在候选中上下移动</td></tr>
+    <tr><td>Enter 或鼠标单击</td><td>采用当前候选（规则见下）</td></tr>
+    <tr><td>Esc</td><td>收起候选，已输入的文字保留</td></tr>
+    <tr><td>点窗口其他位置</td><td>自动收起候选</td></tr>
+  </tbody>
+</table>
+
+<div class="note"><b>采用候选后的去向（重要）</b>
+  候选是<strong>某个筛选维度的完整取值</strong>（如「机房 · 存放地点」「信息科· 使用部门」）时，程序会把该值<strong>直接落到对应的筛选框里</strong>（替换该框原有勾选），并清空搜索词——得到的是精确结果。<br>
+  候选是<strong>编号或名称</strong>（没有对应筛选框）时，则填回搜索框作为关键词。
+</div>
+<p>例如：在搜索框输入「机房」，模糊匹配可能得到 62 台；若改从候选里选「机房 · 存放地点」，则存放地点框变成「机房」，结果精确为 43 台。补打某个房间时，用后者更准。</p>
+
+<h4>拼音首字母</h4>
+<p>中文词可以用拼音首字母输入，程序内置零依赖的拼音首字母表，换电脑无需另装输入法插件。</p>
+<table>
+  <thead><tr><th style="width:120px">输入</th><th>可命中</th></tr></thead>
+  <tbody>
+    <tr><td><code>xxk</code></td><td>信息科、信息机房</td></tr>
+    <tr><td><code>jf</code></td><td>机房、二机房</td></tr>
+    <tr><td><code>dyj</code></td><td>打印机</td></tr>
+    <tr><td><code>tsdnzj</code></td><td>台式计算机</td></tr>
+    <tr><td><code>xxkh</code></td><td>信息科——标点、括号、空格会被跳过</td></tr>
+  </tbody>
+</table>
+<div class="warn"><b>只认开头</b>拼音首字母只从词的第一个字开始匹配。例如 <code>ck</code> 能命中「仓库」，但不会命中「存储设备」（中间含 ck）。要找中间的字，请直接输入中文。</div>
+
+<h3 id="s5-2">5.2 七个筛选框</h3>
+<p>七个筛选框的外观一致：框前是名称，框内显示当前选择（未选时为「全部」），右侧是 <strong>▼</strong> 按钮。框本身是<strong>只读</strong>的，不能直接打字，必须点开多选面板选择。</p>
+
+<table>
+  <thead><tr><th style="width:132px">筛选框</th><th>作用与说明</th><th style="width:150px">会收窄哪些下级</th></tr></thead>
+  <tbody>
+    <tr><td><strong>归属</strong><span class="mini">归属 / 资产归属</span></td><td>全院最顶层分类（信息、后勤、财务…）。本表为信息类台账，取值为「信息」；换成全院表即可按归属分流。</td><td>管理部门、使用部门、存放地点、使用状况、资产分类代码、规格型号</td></tr>
+    <tr><td><strong>管理部门</strong><span class="mini">管理部门 / 归口部门</span></td><td>设备的归口管理科室，如信息科、总务科、财务科。</td><td>使用部门、存放地点</td></tr>
+    <tr><td><strong>使用部门</strong><span class="mini">使用部门 / 使用科室</span></td><td>设备实际使用科室。选中后，存放地点只会列出该科室实际有的房间。</td><td>存放地点</td></tr>
+    <tr><td><strong>存放地点</strong><span class="mini">存放地点 / 存放位置</span></td><td>设备所在房间或仓库。本表共 179 个取值，如一号库房、三号库房、机房。</td><td>—</td></tr>
+    <tr><td><strong>使用状况</strong><span class="mini">使用状况 / 使用状态</span></td><td>在用、待报、暂存、无等。始终列出全部取值，当前范围没有的显示「0 台」且不可勾选（见 5.3）。</td><td>—</td></tr>
+    <tr><td><strong>资产分类代码</strong><span class="mini">资产分类代码</span></td><td>按资产大类筛选，如 [711104]台式机、[714105]热敏式打印机。会自动忽略代码前的星号。</td><td>规格型号</td></tr>
+    <tr><td><strong>规格型号</strong><span class="mini">规格型号 / 型号</span></td><td>精确到具体型号，如天朗：TL-1118。型号较多（本表 258 个），建议先收窄上级再看。</td><td>—</td></tr>
+  </tbody>
+</table>
+
+<h4>七个框的共同规则</h4>
+<ul>
+  <li><strong>一个都不勾 = 不加这个条件</strong>，框内显示「全部」。</li>
+  <li><strong>可多选</strong>，勾选多个值时取并集（「机房」+「二机房」= 两个房间都算）。</li>
+  <li>勾选后框内只显示<strong>摘要</strong>：单选显示值本身；多选显示「机房 等3项」。</li>
+  <li>七个框同时生效，结果取交集；任一条把结果筛空，列表就会是空的。</li>
+  <li>台账中该字段为空时，归入「（未填地点）」「（未填使用部门）」等占位值，仍可筛选。</li>
+</ul>
+
+<h3 id="s5-3">5.3 多选面板</h3>
+<p>点筛选框本身或右侧 <strong>▼</strong>，会在框下方弹出多选面板。面板打开时会固定当时的可选取值，勾选过程中列表不跳动；同一时间只打开一个面板，点窗口其他位置会自动收起。</p>
+
+<figure>
+  <img src="images/ui_filter_panel.png" alt="存放地点多选面板">
+  <figcaption>图 5-2　「存放地点」多选面板：顶部过滤框、勾选行与台数、底部全选 / 清空 / 关闭</figcaption>
+</figure>
+
+<table>
+  <thead><tr><th style="width:150px">面板元素</th><th>含义与操作</th></tr></thead>
+  <tbody>
+    <tr><td><strong>顶部输入框</strong></td><td>只用于在面板内查找取值，输入中文或拼音首字母（如 <code>jf</code>）均可。它<strong>不改变筛选结果</strong>，只缩小面板显示的条目。</td></tr>
+    <tr><td><strong>□ / ■ + 值</strong></td><td>单击整行即勾选 / 取消。■ 表示已勾选，□ 表示未勾选。</td></tr>
+    <tr><td><strong>台数</strong></td><td>该取值在当前其他条件下的设备数量，按台数从多到少排列。</td></tr>
+    <tr><td><strong>圆点 + 0 台</strong></td><td>当前条件下没有这类设备。显示为不可点的灰色项，勾不上，避免筛出 0 台。</td></tr>
+    <tr><td><strong>全选</strong></td><td>勾选打开面板时该框里全部可用的非 0 项（不受面板顶部输入框的过滤影响）。</td></tr>
+    <tr><td><strong>清空</strong></td><td>取消这个框的全部勾选，回到「全部」。</td></tr>
+    <tr><td><strong>关闭</strong></td><td>收起面板，已勾选的内容保留。</td></tr>
+    <tr><td><strong>Esc</strong></td><td>关闭面板；↑ / ↓ 可在列表内移动，空格键勾选当前行。</td></tr>
+  </tbody>
+</table>
+
+<h4>勾选后的摘要与结果</h4>
+<figure>
+  <img src="images/ui_filter_selected.png" alt="多选后的摘要与筛选结果">
+  <figcaption>图 5-3　存放地点勾选「一号库房」等 2 项后：框内显示「一号库房 等2项」，计数变为「筛选出 274 台（共 1254 台）」</figcaption>
+</figure>
+
+<h4>使用状况为什么总显示「0 台」项</h4>
+<p>使用状况只有少数几个固定取值，且含义不受地点影响。如果按其他条件收窄后只剩「在用」，面板里看起来就像坏了。因此这个框<strong>始终列出全部取值</strong>，当前范围没有的标「0 台」并置灰。</p>
+
+<figure>
+  <img src="images/ui_status_panel.png" alt="使用状况多选面板">
+  <figcaption>图 5-4　使用状况面板：在用 772 台、待报 229 台、暂存 176 台、无 71 台、待报1 6 台（台账原值，未做清洗）；当前范围没有的取值会以「0 台」灰显</figcaption>
+</figure>
+
+<h3 id="s5-4">5.4 级联与自动回退</h3>
+<p>筛选框之间存在上下级关系：选了上级，下级面板里只会剩下上级范围内实际出现过的值。这能避免「先选地点再选部门」时出现大量不可能的组合。</p>
+
+<div class="cascade">
+  <div class="lv"><span class="tag">归属</span><span class="to">收窄 →</span><span class="set">管理部门 · 使用部门 · 存放地点 · 使用状况 · 资产分类代码 · 规格型号</span></div>
+  <div class="lv"><span class="tag">管理部门</span><span class="to">收窄 →</span><span class="set">使用部门 · 存放地点</span></div>
+  <div class="lv"><span class="tag">使用部门</span><span class="to">收窄 →</span><span class="set">存放地点</span></div>
+  <div class="lv"><span class="tag">资产分类代码</span><span class="to">收窄 →</span><span class="set">规格型号</span></div>
+</div>
+
+<p>以本表为例：使用部门选「信息科」后，存放地点从 179 个收窄到信息科实际使用的房间；再勾「机房」，规格型号只剩该房间出现过的型号。</p>
+
+<div class="warn"><b>自动回退</b>如果先勾了下级、再改上级，导致原先勾的下级值在新范围内不存在，程序会<strong>自动把这个值从勾选里剔除</strong>，并把该框退回「全部」，不会让界面卡在 0 台。看到框内摘要自己变了，是这条规则在起作用，不是误操作。</div>
+
+<h3 id="s5-5">5.5 清空 / 全选 / 反选</h3>
+<table>
+  <thead><tr><th style="width:90px">按钮</th><th>作用</th></tr></thead>
+  <tbody>
+    <tr><td><strong>清空</strong></td><td>清空搜索词，并把七个筛选框全部复位为「全部」。<strong>不改变</strong>左侧列表已选中的行。</td></tr>
+    <tr><td><strong>全选</strong></td><td>选中左侧列表当前显示的全部行，用于随后「打印选中」。</td></tr>
+    <tr><td><strong>反选</strong></td><td>把左侧列表的选中与未选中互换。</td></tr>
+    <tr><td><strong>计数文字</strong></td><td>位于第二行筛选最右侧：未筛选时显示「共 1254 台」；筛选后显示「筛选出 274 台（共 1254 台）」。</td></tr>
+  </tbody>
+</table>
+<div class="tip"><b>区别</b>「清空」清的是<strong>筛选条件</strong>；「全选 / 反选」改的是<strong>列表选中行</strong>。两者互不影响。</div>
+
+<!-- ============================================================ 6 -->
+<h2 id="s6"><span class="num">6</span>资产列表</h2>
+<p>列表显示当前筛选后的设备，一行一台，按台账原顺序排列（不提供点表头排序）。点某一行，右侧立即显示该设备的标签预览。</p>
+
+<table>
+  <thead><tr><th style="width:96px">列</th><th>含义</th></tr></thead>
+  <tbody>
+    <tr><td><strong>#</strong></td><td>当前列表内的序号，随筛选结果重新编号，不是台账行号。</td></tr>
+    <tr><td><strong>财政编号</strong></td><td>财政资产编号，24 位为主。标签上的主标识；为空时显示「—」。</td></tr>
+    <tr><td><strong>资产编号</strong></td><td>院内资产编号，形如 <code>06-00-0-0-00-0000-0001</code>。与财政编号一起构成照片索引键。</td></tr>
+    <tr><td><strong>资产名称</strong></td><td>设备名称，如网络安全设备、激光打印机。</td></tr>
+    <tr><td><strong>科室</strong></td><td>标签上要打印的科室行，由「使用部门 +（存放地点）」合并，例如「信息科（机房）」。</td></tr>
+    <tr><td><strong>提示</strong></td><td>数据体检结果，红色文字。无问题时为空（见下表）。</td></tr>
+  </tbody>
+</table>
+
+<h4>「提示」列的三种红字</h4>
+<table>
+  <thead><tr><th style="width:140px">提示</th><th>含义</th><th style="width:200px">是否需要处理</th></tr></thead>
+  <tbody>
+    <tr><td><strong>编号重复 ×2 / ×3</strong></td><td>这几台设备的财政编号相同。通常是当年按批次发号，不同设备共用了一个批次号。</td><td>一般不用管。资产编号各不相同，二维码内容也不同，扫码可区分。</td></tr>
+    <tr><td><strong>无财政编号</strong></td><td>这台只有资产编号。</td><td>不影响打印。标签会把资产编号顶到主编号位置，行首写「资产编号」。</td></tr>
+    <tr><td><strong>资产编号空</strong></td><td>这台没有资产编号。</td><td><strong>需要核对</strong>。照片索引键是「资产编号 + 财政编号」，缺一半会对不上照片。</td></tr>
+  </tbody>
+</table>
+
+<h4>选择与预览</h4>
+<ul>
+  <li><strong>单选</strong>：单击一行；右侧显示这一台的标签。</li>
+  <li><strong>多选</strong>：按住 <code>Ctrl</code> 逐行点选，或按住 <code>Shift</code> 连选一段。</li>
+  <li>多选时，预览显示选中行中的<strong>第一台</strong>，二维码提示行追加「（已选 N 台）」，方便确认批量数量。</li>
+  <li>列表本身<strong>不改变筛选条件</strong>；选中只影响「打印选中」和「导出 PNG」的范围。</li>
+</ul>
+
+<!-- ============================================================ 7 -->
+<h2 id="s7"><span class="num">7</span>标签预览</h2>
+<p>右侧预览按标签 60:40 的真实比例展示，内部按 300dpi 渲染后缩小显示；实际打印时按打印机原生 203dpi 重新渲染，因此预览清晰不等于打印清晰，但版式与内容一致。</p>
+
+<figure class="tight">
+  <img src="images/ui_preview_panel.png" alt="标签预览区">
+  <figcaption>图 7-1　预览区：标签效果、二维码校验结果、字段明细</figcaption>
+</figure>
+
+<h4>二维码校验提示</h4>
+<table>
+  <thead><tr><th style="width:210px">显示</th><th>含义</th></tr></thead>
+  <tbody>
+    <tr><td><strong>二维码校验 ✓　7/7 字段可解</strong></td><td>这张标签的二维码可正常解码，7 个字段全部读出，可以放心打印。</td></tr>
+    <tr><td><strong>二维码校验 ✗　请检查该行数据</strong></td><td>该行渲染出的二维码未能解出全部 7 个字段。先核对台账数据（编号是否含异常字符、字段是否缺失），再看日志区的具体提示。</td></tr>
+    <tr><td><strong>未装 zxing-cpp，跳过扫码校验</strong></td><td>运行环境缺少解码库，预览不做扫码验证；正式安装包/绿色版已内置，不会出现此提示。</td></tr>
+    <tr><td><strong>（已选 N 台）</strong></td><td>列表当前选中多行，预览显示其中第一台，并告知批量数量。</td></tr>
+  </tbody>
+</table>
+
+<h4>字段明细</h4>
+<p>预览下方「字段」区逐项列出科室、名称、型号、入账日期、财政编号、资产编号。这里显示的是<strong>标签实际取值</strong>，可用于快速核对台账是否有误（例如型号为空会显示「（空）」）。</p>
+
+<h4>标签成品与版式规则</h4>
+<figure class="tight">
+  <img src="images/label_sample.png" alt="标签成品示例">
+  <figcaption>图 7-2　60 × 40 mm 标签成品（300dpi 渲染）</figcaption>
+</figure>
+<ul>
+  <li><strong>页眉</strong>：左侧医院名称，右侧「固定资产」，下方一条黑色分隔线。</li>
+  <li><strong>正文</strong>：科室、名称、型号、入账日期各一行；型号过长时自动折行，续行缩进，避免顶到二维码。</li>
+  <li><strong>财政编号</strong>：小标签 + 大字主标识。24 位编号固定拆成两行 12 + 12，字号最大，便于目视核对。</li>
+  <li><strong>资产编号</strong>：小标签 + 小字次标识，字号恒小于财政编号，形成主次关系。</li>
+  <li><strong>二维码</strong>：右下角，边长按内容模块数动态计算，最小 18.5 mm，保证 203dpi 热敏打印后仍可扫描。</li>
+</ul>
+<div class="tip"><b>版式是固定的</b>预览里看到的折行、拆行都是内置规则，不需要也不建议手工调整。需要改版式请改 <code>label-kit</code>，不要改界面程序。</div>
+
+<!-- ============================================================ 8 -->
+<h2 id="s8"><span class="num">8</span>打印区</h2>
+<p>打印区位于窗口底部，分两行：第一行是打印机与操作按钮，第二行是进度条与状态文字；最下方是日志区。</p>
+
+<table>
+  <thead><tr><th style="width:180px">控件</th><th>含义与功能</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>打印机（下拉框）</strong></td>
+      <td>列出本机已安装的打印机。程序启动时优先选中名称含 DASCOM 或 DL-210 的机型（本工具配套 DASCOM DL-210Z）。选择会被记住，下次打开自动带出。</td>
+    </tr>
+    <tr>
+      <td><strong>刷新</strong></td>
+      <td>重新枚举系统打印机。刚装完驱动、或打印机开机后列表里没有，点这里。</td>
+    </tr>
+    <tr>
+      <td><strong>打印前校验二维码（推荐）</strong></td>
+      <td>复选框，默认勾选。勾选时采用「两遍制」：先把整批逐张渲染并解码，全部通过才发送；任一张失败整批中止，一张都不打。取消勾选会跳过预校验直接发送，速度快但可能打出废标签，不建议在批量时取消。</td>
+    </tr>
+    <tr>
+      <td><strong>导出 PNG…</strong></td>
+      <td>把标签导出为 300dpi 图片，不经过打印机。优先导出<strong>选中的行</strong>；没有选中时导出<strong>当前列表全部</strong>。随后选择保存目录，文件名规则为「财政编号_资产编号.png」（无资产编号时只保留财政编号）。导出只做版式渲染，不做扫码校验。</td>
+    </tr>
+    <tr>
+      <td><strong>打印选中</strong></td>
+      <td>只打印左侧列表中选中的行。一行都没选时，会提示先选中。</td>
+    </tr>
+    <tr>
+      <td><strong>打印全部（当前列表）</strong></td>
+      <td>打印当前筛选与搜索之后的<strong>全部行</strong>，不是整张台账。执行前会弹确认框，显示打印机名称与张数。</td>
+    </tr>
+    <tr>
+      <td><strong>停止</strong></td>
+      <td>打印过程中可用。按下后<strong>当前这张发完就停</strong>，队列中尚未发送的取消；已经发出的照常打印。平时为灰色不可点。</td>
+    </tr>
+    <tr>
+      <td><strong>进度条</strong></td>
+      <td>显示当前批次进度。预校验阶段与发送阶段分别递增，状态文字会写明「校验中 i/N」或「打印中 i/N」。</td>
+    </tr>
+    <tr>
+      <td><strong>状态文字</strong></td>
+      <td>如「就绪」「准备打印 50 张…」「校验中 12/50」「打印中 30/50」「完成：已发送 50 张」「正在停止…」「出错，已中止」。</td>
+    </tr>
+    <tr>
+      <td><strong>日志区</strong></td>
+      <td>逐条记录读取、打印、导出、停止与错误信息，包括跳过的行、缺列、无财政编号的提醒。打印异常时先看这里。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h4>打印确认框</h4>
+<p>点「打印选中」或「打印全部」后，会弹出确认框，内容包括：目标打印机名称、本次张数、预校验说明；若批次中存在没有资产编号的设备，会额外列出前几台的财政编号并提示「照片索引会缺一半键，标签上这一行会是空的」。选择「否」则不发送。</p>
+
+<h4>两遍制流程</h4>
+<div class="steps">
+  <div class="step"><div><b>第一遍：逐张预校验</b><span>按打印机 203dpi 渲染每张标签，解码二维码，并模拟热敏打印的劣化（轻微模糊 + 二值化）后再解一次。</span></div></div>
+  <div class="step"><div><b>任一张不通过 → 整批中止</b><span>7 个字段未能全部解出时，停止并报错，<strong>一张都不会发送</strong>，避免打了一半才发现坏标签。</span></div></div>
+  <div class="step"><div><b>第二遍：逐张发送</b><span>全部校验通过后，按顺序把每张标签发送到打印机，每张之间留约 2 秒间隔，进度条实时更新。</span></div></div>
+  <div class="step"><div><b>完成或停止</b><span>完成后状态显示「完成：已发送 N 张」；若中途按了停止，未发送的会取消，日志会记录剩余张数。</span></div></div>
+</div>
+<div class="warn"><b>打印期间</b>「打印选中 / 打印全部 / 导出 PNG」三个按钮会暂时变灰，只有「停止」可用，防止重复提交。打印完成后自动恢复。</div>
+
+<!-- ============================================================ 9 -->
+<h2 id="s9"><span class="num">9</span>典型场景</h2>
+
+<h3>场景 A：给某个机房补打 10 台</h3>
+<ol>
+  <li>载入台账，在「存放地点」框点开面板，顶部输入 <code>jf</code> 或「机房」，勾选「机房」，关闭面板。</li>
+  <li>列表只剩该房间的设备；按住 <code>Ctrl</code> 点选需要补打的 10 行。</li>
+  <li>逐行看右侧预览，确认「✓ 7/7 字段可解」。</li>
+  <li>点「打印选中」→ 确认框核对张数为 10 → 确认。</li>
+</ol>
+
+<h3>场景 B：按归属批量打印全院设备</h3>
+<ol>
+  <li>「归属」框选「后勤」（或目标归属），下级六个框会自动收窄到后勤范围。</li>
+  <li>如需细分，再选「管理部门」或「使用部门」；不需要就保持「全部」。</li>
+  <li>看计数确认范围，点「打印全部（当前列表）」。大批量时保持「打印前校验二维码」勾选。</li>
+</ol>
+
+<h3>场景 C：只导出图片，不打印</h3>
+<ol>
+  <li>筛出目标设备；要全部就清空筛选，要部分就在列表里选中。</li>
+  <li>点「导出 PNG…」，选择保存目录。</li>
+  <li>完成后弹窗显示导出张数与目录；文件名可直接按「财政编号_资产编号」检索。</li>
+</ol>
+
+<!-- ============================================================ 10 -->
+<h2 id="s10"><span class="num">10</span>数据表要求</h2>
+<table>
+  <thead><tr><th style="width:150px">项目</th><th>要求</th></tr></thead>
+  <tbody>
+    <tr><td>文件格式</td><td><code>.xlsx</code> / <code>.xlsm</code> / <code>.csv</code>；CSV 的 UTF-8 与 GBK 编码都会自动尝试。老的 <code>.xls</code> 请先另存为 <code>.xlsx</code>。</td></tr>
+    <tr><td>必需列</td><td>「财政编号」与「资产编号」<strong>至少有一列</strong>。两列都没有时程序会报错，不会随便挑一列当编号。</td></tr>
+    <tr><td>表头位置</td><td>可以在前 15 行内的任意一行，不要求第 1 行。</td></tr>
+    <tr><td>列顺序</td><td>任意。多余列会被忽略，不影响读取。</td></tr>
+    <tr><td>多个工作表</td><td>不指定时，自动选择第一个能识别出编号列的工作表。</td></tr>
+    <tr><td>跳过行</td><td>财政编号与资产编号都为空的行走跳过，顶部显示跳过行数（通常是显示器、主机等未单独建卡的附件）。</td></tr>
+    <tr><td>缺列处理</td><td>非关键列缺失不报错，标签对应行留空，顶部提示「缺列：…」。</td></tr>
+  </tbody>
+</table>
+
+<h4>表头别名</h4>
+<p>表头文字不必完全一致，程序按别名识别，先精确匹配、再包含匹配，且不会让两个字段抢同一列。</p>
+<table>
+  <thead><tr><th style="width:130px">字段</th><th>可识别的表头写法</th></tr></thead>
+  <tbody>
+    <tr><td>财政编号</td><td>财政编号、财政编码、财政码、财政</td></tr>
+    <tr><td>资产编号</td><td>资产编号、资产编码、资产码、资产号、卡片编号、设备编号、设备编码</td></tr>
+    <tr><td>资产名称</td><td>资产名称、设备名称、名称、品名</td></tr>
+    <tr><td>使用部门</td><td>使用部门、使用科室、科室、部门</td></tr>
+    <tr><td>存放地点</td><td>存放地点、存放位置、地点、位置</td></tr>
+    <tr><td>规格型号</td><td>规格型号、型号、规格</td></tr>
+    <tr><td>入账日期</td><td>入账日期、购置日期、购入日期、购建日期、日期</td></tr>
+    <tr><td>归属</td><td>归属、资产归属、归属类别、设备归属</td></tr>
+    <tr><td>管理部门</td><td>管理部门、归口部门、归口科室、管理科室</td></tr>
+    <tr><td>使用状况</td><td>使用状况、使用状态、资产状况、资产状态、使用情况</td></tr>
+    <tr><td>资产分类代码</td><td>资产分类代码、资产分类编码、分类代码、分类编码</td></tr>
+  </tbody>
+</table>
+
+<h4>最小可用表示例</h4>
+<p>只有编号和名称也能出标签，其余行留空；下表仅示意，实际台账可包含更多列。</p>
+<table>
+  <thead><tr><th>财政编号</th><th>资产编号</th><th>资产名称</th><th>使用部门</th><th>存放地点</th><th>规格型号</th><th>入账日期</th></tr></thead>
+  <tbody>
+    <tr><td>310101E00000000000000001</td><td>06-00-0-0-00-0000-0001</td><td>网络安全设备</td><td>信息科</td><td>机房</td><td>星海：XH-1000</td><td>2024-11-26</td></tr>
+  </tbody>
+</table>
+<div class="tip"><b>换批次不用清理状态</b>直接选新的 Excel 即可。程序会自动复位搜索词与七个筛选框，避免上一批的条件把新表筛空。</div>
+
+<!-- ============================================================ 11 -->
+<h2 id="s11"><span class="num">11</span>常见问题</h2>
+
+<details open>
+  <summary>筛选之后列表是空的，是不是读表失败了？</summary>
+  <p>多数是几个条件互相矛盾（例如部门选了信息科，地点却勾了只有总务科才有的仓库）。先看筛选框里的摘要有几项，点「清空」复位后再逐项加条件。若清空后仍为空，再看顶部概况是否显示「跳过 N 行」——可能这批行两个编号都为空，无法出标签。</p>
+</details>
+
+<details open>
+  <summary>使用状况里只有「在用」能选，其他都是 0 台？</summary>
+  <p>不是程序坏了。这个框始终列出全部取值，0 台表示当前筛选范围内确实没有该状态的设备（例如某个收费处只有「在用」设备）。0 台项会灰显，勾不上，因此不会筛出空结果。</p>
+</details>
+
+<details open>
+  <summary>提示「编号重复 ×2」要不要改数据？</summary>
+  <p>一般不用。这是不同设备共用了一个财政批次号，资产编号各不相同，二维码内容也不同，扫码可以区分。只有「资产编号空」才需要核对，因为照片索引键缺了一半。</p>
+</details>
+
+<details open>
+  <summary>打印机下拉框里没有 DASCOM DL-210Z？</summary>
+  <p>先确认驱动已安装且打印机开机、USB 已连接，然后点下拉框右侧的「刷新」。若仍没有，到系统「打印机和扫描仪」里看设备是否处于脱机或错误状态。</p>
+</details>
+
+<details open>
+  <summary>点打印后打印机只闪灯、不出纸？</summary>
+  <p>通常说明打印机当前不在 ZPL 模式。可以先用记事本打一张测试页，确认驱动链路正常；若驱动能打而本工具不能，需要把打印机切换到 ZPL 模式（或改用驱动排版方案，见技术文档）。</p>
+</details>
+
+<details open>
+  <summary>预览显示 ✓，但实物二维码扫不出来？</summary>
+  <p>先排除纸张与浓度：热敏纸受潮、过期或打印浓度过低都会导致扫码失败。把打印机浓度调高 2 档再打一张对比；同时确认预览里的校验确实是「7/7 字段可解」，而不是「跳过扫码校验」。</p>
+</details>
+
+<details open>
+  <summary>打出来的标签位置偏了，或者一直走纸不停？</summary>
+  <p>本工具按 60 × 40 mm <strong>间隙标签</strong>设计，并使用自动测纸。装错纸（连续纸、尺寸不符）会导致偏移或持续走纸；出现一直走纸时请立即按打印机暂停键，换回间隙标签后重新测纸。</p>
+</details>
+
+<details open>
+  <summary>换了一台电脑，之前的打印机和目录设置没了？</summary>
+  <p>配置保存在当前用户的 <code>%APPDATA%\AssetLabel\config.json</code>，只记录上次的打印机与目录，不随程序拷贝。新电脑上重新选一次即可，程序会自动记住。</p>
+</details>
+
+<details open>
+  <summary>单文件版启动比安装版慢，还被杀毒软件拦？</summary>
+  <p>单文件版每次启动要先把内容解压到临时目录，冷启动多 1～2 秒属正常。部分杀毒软件会对「自解压 exe」敏感，可将程序所在目录加入信任列表；如仍被拦，改用绿色版或安装包。</p>
+</details>
+
+<details open>
+  <summary>安装包安装时报错或提示没有权限？</summary>
+  <p>先完全退出正在运行的旧版本（包括托盘/后台进程），再以管理员身份运行安装包；若提示文件被占用，重启电脑后再装。仍失败可直接用绿色版，解压即用，不写系统目录。</p>
+</details>
+
+<details open>
+  <summary>为什么筛选框不能直接输入文字？</summary>
+  <p>筛选框是多选控件，只读显示当前选择。要输入请点开面板，在面板顶部的输入框里打字（支持中文和拼音首字母），它只过滤面板内的候选，不会直接改变筛选结果。</p>
+</details>
+
+<!-- ============================================================ 12 -->
+<h2 id="s12"><span class="num">12</span>附录</h2>
+
+<h3>快捷键与鼠标操作</h3>
+<table>
+  <thead><tr><th style="width:200px">位置</th><th style="width:180px">操作</th><th>效果</th></tr></thead>
+  <tbody>
+    <tr><td>搜索框</td><td><code>↑</code> / <code>↓</code></td><td>在候选中移动</td></tr>
+    <tr><td>搜索框</td><td><code>Enter</code></td><td>采用当前候选</td></tr>
+    <tr><td>搜索框</td><td><code>Esc</code></td><td>收起候选</td></tr>
+    <tr><td>多选面板</td><td><code>↑</code> / <code>↓</code> / <code>空格</code></td><td>移动并勾选当前行</td></tr>
+    <tr><td>多选面板</td><td><code>Esc</code></td><td>关闭面板</td></tr>
+    <tr><td>筛选框（只读框）</td><td><code>↓</code> / <code>Enter</code></td><td>打开多选面板</td></tr>
+    <tr><td>资产列表</td><td><code>Ctrl</code> + 单击</td><td>逐行多选</td></tr>
+    <tr><td>资产列表</td><td><code>Shift</code> + 单击</td><td>连选一段</td></tr>
+    <tr><td>窗口空白处</td><td>单击</td><td>收起所有已打开的面板与候选</td></tr>
+  </tbody>
+</table>
+
+<h3>二维码内容格式</h3>
+<p>二维码为纯文本，共 7 行，扫码后按行显示。字段名固定，值取自当前设备：</p>
+<table>
+  <tbody>
+    <tr><td style="width:120px">第 1 行</td><td><code>医院：上海市黄浦区香山中医医院（黄家路院区）</code></td></tr>
+    <tr><td>第 2 行</td><td><code>科室：信息科</code></td></tr>
+    <tr><td>第 3 行</td><td><code>名称：网络安全设备</code></td></tr>
+    <tr><td>第 4 行</td><td><code>型号：星海：XH-1000</code></td></tr>
+    <tr><td>第 5 行</td><td><code>入账日期：2024-11-26</code></td></tr>
+    <tr><td>第 6 行</td><td><code>财政编号：310101E00000000000000001</code></td></tr>
+    <tr><td>第 7 行</td><td><code>资产编号：06-00-0-0-00-0000-0001</code></td></tr>
+  </tbody>
+</table>
+
+<h3>技术参数（供维护参考）</h3>
+<table>
+  <thead><tr><th style="width:150px">项目</th><th>值</th></tr></thead>
+  <tbody>
+    <tr><td>成品尺寸</td><td>60 × 40 mm，四边 2 mm 安全边距</td></tr>
+    <tr><td>屏显 / 导出</td><td>300 dpi</td></tr>
+    <tr><td>热敏打印</td><td>203 dpi，直接发送 ZPL 位图，不经过 Windows 驱动排版</td></tr>
+    <tr><td>二维码最小边长</td><td>18.5 mm（按模块数动态计算）</td></tr>
+    <tr><td>配置目录</td><td><code>%APPDATA%\AssetLabel\config.json</code></td></tr>
+    <tr><td>无界面自检</td><td><code>资产标签打印工具.exe --selftest</code>，结果写入 <code>%TEMP%\assetlabel_selftest.txt</code></td></tr>
+  </tbody>
+</table>
+
+<h3>版本记录</h3>
+<table>
+  <thead><tr><th style="width:90px">版本</th><th>主要变化</th></tr></thead>
+  <tbody>
+    <tr><td>v1.0.0</td><td>首个可用版本：读表、筛选、预览、ZPL 打印、二维码校验、导出 PNG</td></tr>
+    <tr><td>v1.0.1</td><td>安装程序容错：快捷方式创建失败不影响主程序安装</td></tr>
+    <tr><td>v1.0.2</td><td>标签机构名调整；去掉日期行下方横线</td></tr>
+    <tr><td>v1.0.3</td><td>标签「购置」改为「入账日期」；新增「归属」筛选（最顶层，支持级联与拼音首字母）</td></tr>
+  </tbody>
+</table>
+
+<footer>
+  <span>上海市黄浦区香山中医医院 · 信息科</span>
+  <span>资产标签打印工具使用说明书 · v1.0.3</span>
+</footer>
+
+</main>
+</div>
+</body>
+</html>
