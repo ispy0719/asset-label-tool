@@ -15,7 +15,7 @@
   html{-webkit-text-size-adjust:100%}
   body{
     margin:0; background:var(--bg); color:var(--ink);
-    font:15px/1.9 "Microsoft YaHei","PingFang SC","Source Han Sans SC","Noto Sans CJK SC",sans-serif;
+    font:15px/1.72 "Microsoft YaHei","PingFang SC","Source Han Sans SC","Noto Sans CJK SC",sans-serif;
   }
   .toolbar{
     position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:14px;
@@ -30,8 +30,8 @@
   }
   .toolbar button:hover{background:#e8eef6}
   .layout{
-    display:grid; grid-template-columns:196px minmax(0,900px); gap:30px;
-    max-width:1160px; margin:26px auto 60px; align-items:start;
+    display:grid; grid-template-columns:190px minmax(0,940px); gap:26px;
+    max-width:1200px; margin:22px auto 52px; align-items:start;
   }
   .toc{
     position:sticky; top:70px; font-size:13px; line-height:1.65;
@@ -42,7 +42,7 @@
   .toc a{display:block; color:var(--ink-2); text-decoration:none; padding:3px 0 3px 6px; border-left:2px solid transparent}
   .toc a:hover{color:var(--brand-2); border-left-color:var(--brand-2)}
   .page{
-    background:var(--card); border-radius:12px; padding:54px 62px 46px;
+    background:var(--card); border-radius:12px; padding:46px 54px 40px;
     box-shadow:0 1px 2px rgba(20,40,70,.06), 0 12px 34px rgba(20,40,70,.07);
   }
 
@@ -54,10 +54,14 @@
   .meta{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 26px; font-size:13px; color:var(--muted); max-width:640px}
   .meta div{padding:4px 0; border-bottom:1px dashed var(--line)}
   .meta b{color:var(--ink-2); font-weight:600; margin-right:8px}
+  .cover-guide{margin-top:20px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px}
+  .gcard{border:1px solid var(--line); border-radius:8px; padding:10px 12px; background:var(--soft)}
+  .gcard b{display:block; font-size:13px; color:var(--brand); font-weight:700; margin-bottom:3px}
+  .gcard span{display:block; font-size:12.5px; color:var(--ink-2); line-height:1.6}
 
   /* ---------- 标题与正文 ---------- */
   h2{
-    margin:44px 0 14px; font-size:22px; color:var(--brand); font-weight:700;
+    margin:34px 0 12px; font-size:22px; color:var(--brand); font-weight:700;
     padding-bottom:8px; border-bottom:1px solid var(--line);
     display:flex; align-items:center; gap:10px; break-after:avoid;
   }
@@ -67,9 +71,9 @@
     font-size:14px; font-weight:600; flex:none;
   }
   h2,h3{scroll-margin-top:64px}
-  h3{margin:26px 0 8px; font-size:16px; color:var(--ink); font-weight:700; break-after:avoid}
-  h4{margin:18px 0 6px; font-size:14px; color:var(--ink-2); font-weight:700; break-after:avoid}
-  p{margin:8px 0}
+  h3{margin:20px 0 7px; font-size:16px; color:var(--ink); font-weight:700; break-after:avoid}
+  h4{margin:14px 0 5px; font-size:14px; color:var(--ink-2); font-weight:700; break-after:avoid}
+  p{margin:7px 0}
   ul,ol{margin:8px 0 8px 22px; padding:0}
   li{margin:4px 0}
   strong{color:var(--ink); font-weight:700}
@@ -80,7 +84,7 @@
   .lead{font-size:15px; color:var(--ink-2)}
 
   /* ---------- 表格 ---------- */
-  table{width:100%; border-collapse:collapse; margin:12px 0 16px; font-size:13.5px; line-height:1.7}
+  table{width:100%; border-collapse:collapse; margin:10px 0 13px; font-size:13.5px; line-height:1.7}
   th,td{border:1px solid var(--line); padding:8px 10px; vertical-align:top; text-align:left}
   th{background:#f2f5f9; color:var(--brand); font-weight:600; white-space:nowrap}
   tbody tr:nth-child(even) td{background:#fbfcfd}
@@ -99,7 +103,7 @@
   .note b,.warn b,.tip b{display:inline-block; margin-right:6px}
 
   /* ---------- 图 ---------- */
-  figure{margin:16px 0 20px; break-inside:avoid}
+  figure{margin:12px 0 16px; break-inside:avoid}
   figure img{display:block; width:100%; height:auto; border:1px solid var(--line); border-radius:6px; background:#fff}
   figcaption{margin-top:8px; font-size:12.5px; color:var(--muted); text-align:center; line-height:1.6}
   .shot{position:relative}
@@ -148,7 +152,7 @@
   details[open]{background:#fbfcfe}
   details p{font-size:13.5px; color:var(--ink-2); margin:8px 0 2px 18px}
 
-  footer{margin-top:48px; padding-top:16px; border-top:1px solid var(--line); font-size:12px; color:var(--muted); display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap}
+  footer{margin-top:34px; padding-top:16px; border-top:1px solid var(--line); font-size:12px; color:var(--muted); display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap}
 
   @media (max-width:1080px){
     .layout{grid-template-columns:minmax(0,1fr); max-width:940px; padding:0 14px}
@@ -165,20 +169,64 @@
     .pin{width:22px; height:22px; margin:-11px 0 0 -11px; font-size:11px}
   }
   @media print{
-    @page{size:A4; margin:16mm 15mm}
-    body{background:#fff; font-size:10.5pt; line-height:1.75}
+    /* 版心：A4 194×264mm，比原来的 180×261 略宽，行数更少 */
+    @page{size:A4; margin:13mm 12mm}
+    body{background:#fff; font-size:10pt; line-height:1.6}
     .toolbar,.toc{display:none!important}
     .layout{display:block; max-width:none; margin:0}
     .page{box-shadow:none; border-radius:0; padding:0}
-    h1{font-size:24pt}
-    h2{font-size:15pt; margin-top:22pt}
-    h3{font-size:12pt}
-    figure img{border-color:#c8ced6}
+
+    h1{font-size:22pt; margin-bottom:4pt}
+    .kicker{margin-bottom:6pt}
+    .sub{margin-bottom:10pt; font-size:12pt}
+    .meta{gap:2px 24px}
+    .meta div{padding:2px 0}
+
+    /* 标题纵向留白收紧，避免章节之间出现大片空白 */
+    h2{font-size:13.5pt; margin:12pt 0 6pt; padding-bottom:4pt; gap:7px}
+    h2 .num{width:20px; height:20px; border-radius:5px; font-size:10pt}
+    h3{font-size:11pt; margin:9pt 0 3pt}
+    h4{font-size:10pt; margin:7pt 0 2pt}
+    h2+h3, h2+p, h2+table, h2+figure, h2+.steps, h2+.cascade{margin-top:0}
+
+    p{margin:3pt 0; orphans:2; widows:2}
+    ul,ol{margin:3pt 0 3pt 16pt}
+    li{margin:1.5pt 0}
+    .lead{font-size:10pt}
+
+    /* 表格允许跨页，只有单行不拆 —— 这是原来大块空白的主因 */
+    table{font-size:9pt; line-height:1.5; margin:6pt 0 7pt; break-inside:auto}
+    th,td{padding:3px 5px}
+    thead{display:table-header-group}
+    tr{break-inside:avoid}
+
+    .note,.warn,.tip{padding:6pt 9pt; margin:6pt 0; font-size:9.5pt; break-inside:avoid}
+    code{font-size:8.8pt; padding:0 3px}
+
+    figure{margin:7pt 0 9pt}
+    figcaption{margin-top:3pt; font-size:8.8pt}
+    figure img{border-color:#c8ced6; max-width:142mm; margin-left:auto; margin-right:auto}
+    .tight img{max-width:104mm}
+    .tight.sm img{max-width:88mm}
+    figure.keep-next{break-after:avoid}
+
+    .steps{gap:6pt; margin:8pt 0 9pt}
+    .step{padding:7pt 9pt; gap:9pt}
+    .step::before{width:24px; height:24px; font-size:10pt}
+    .step b{font-size:10pt}
+    .step span{font-size:9.2pt}
+    .cascade{padding:8pt; gap:6pt; margin:7pt 0}
+    .lv .tag{width:82px; padding:4px 6px}
+
+    details{border:0; padding:3pt 0; margin:3pt 0; break-inside:avoid}
+    details summary{cursor:default; font-size:9.8pt}
+    details p{margin-left:0; font-size:9.2pt}
+
+    footer{display:none}
     a{color:inherit; text-decoration:none}
-    details{border:0; padding:4px 0; margin:6px 0}
-    details summary{cursor:default}
-    details p{margin-left:0}
-    .cover{break-after:page}
+    /* 封面不再强制分页：标题区之后直接接第 1 章，省掉半页空白 */
+    .cover{break-after:auto; margin-bottom:18pt}
+    .cover-guide{margin-top:10pt}
   }
 </style>
 </head>
@@ -227,6 +275,11 @@
   </div>
   <p class="tip" style="margin-top:20px">本文所有截图均取自 v1.0.3 实际运行界面，示例台账为 1254 行演示数据（行数与各维度台数分布沿用真实台账，字段值已全部虚构）。文中「筛选框」「按钮」的名称与界面文字完全一致，可对照操作。</p>
   <p class="warn" style="margin-top:8px"><b>数据脱敏说明</b>本文用于内部培训与外部分发，按信息安全要求，文中所有截图与示例均为<strong>虚构演示数据</strong>：财政编号、资产编号、科室、存放地点、资产名称、规格型号、入账日期、金额已<strong>全部</strong>替换为演示值（如 <code>310101E00000000000000001</code>、<code>06-00-0-0-00-0000-0001</code>、「网络安全设备」、「星海：XH-1000」）。<strong>图片中的二维码同样编码演示数据，扫码只能得到上述虚构内容，无法指向任何真实设备。</strong>截图中的信息不可用于实物核对，实际打印请以台账为准。</p>
+  <div class="cover-guide">
+    <div class="gcard"><b>第一次使用</b><span>看第 2 章五步上手，再回到第 3 章对照界面认位置。</span></div>
+    <div class="gcard"><b>日常补打标签</b><span>看第 5 章筛出设备、第 8 章打印，其余章节可跳过。</span></div>
+    <div class="gcard"><b>换新台账</b><span>看第 10 章确认列名与格式，缺列会直接告知缺哪一列。</span></div>
+  </div>
 </header>
 
 <!-- ============================================================ 1 -->
@@ -508,14 +561,10 @@
 
 <!-- ============================================================ 7 -->
 <h2 id="s7"><span class="num">7</span>标签预览</h2>
-<p>右侧预览按标签 60:40 的真实比例展示，内部按 300dpi 渲染后缩小显示；实际打印时按打印机原生 203dpi 重新渲染，因此预览清晰不等于打印清晰，但版式与内容一致。</p>
-
-<figure class="tight">
-  <img src="images/ui_preview_panel.png" alt="标签预览区">
-  <figcaption>图 7-1　预览区：标签效果、二维码校验结果、字段明细</figcaption>
-</figure>
+<p>右侧预览按标签 60:40 的真实比例展示，内部按 300dpi 渲染后缩小显示；实际打印按打印机原生 203dpi 重新渲染，故预览清晰不等于打印清晰，版式与内容一致。预览区自上而下分三块：标签效果、二维码校验行、字段明细。</p>
 
 <h4>二维码校验提示</h4>
+<p>校验行按结果给出四种提示之一，见下表；图 7-1 显示的是第一种。</p>
 <table>
   <thead><tr><th style="width:210px">显示</th><th>含义</th></tr></thead>
   <tbody>
@@ -526,11 +575,16 @@
   </tbody>
 </table>
 
+<figure class="tight">
+  <img src="images/ui_preview_panel.png" alt="标签预览区">
+  <figcaption>图 7-1　预览区：标签效果、二维码校验结果、字段明细</figcaption>
+</figure>
+
 <h4>字段明细</h4>
 <p>预览下方「字段」区逐项列出科室、名称、型号、入账日期、财政编号、资产编号。这里显示的是<strong>标签实际取值</strong>，可用于快速核对台账是否有误（例如型号为空会显示「（空）」）。</p>
 
 <h4>标签成品与版式规则</h4>
-<figure class="tight">
+<figure class="tight sm">
   <img src="images/label_sample.png" alt="标签成品示例">
   <figcaption>图 7-2　60 × 40 mm 标签成品（300dpi 渲染）</figcaption>
 </figure>
