@@ -2,8 +2,8 @@
 """把标签位图以 ZPL 原始指令发送到斑马/得实一类 ZPL 固件标签机。
 
 为什么不走 Windows 驱动排版：
-  60×40mm 属于自定义纸型，Windows GDI 光栅化会有 1~2mm 累积偏移，
-  且驱动默认纸型往往不是 60×40。直接发 ^GFA 整幅位图，坐标绝对精确。
+  标签纸型通常不是驱动默认纸型，Windows GDI 光栅化会有 1~2mm 累积偏移。
+  直接发 ^GFA 整幅位图，宽度、高度和坐标都由模板决定。
 
 已验证机型：DASCOM DL-210Z（203dpi，驱动内部标识 DL_DESK_ZPL_203DPI，USB 口）
 
@@ -25,14 +25,15 @@ DARKNESS = 16                   # ^MD 浓度：二维码模块密，加浓更实
 SPEED = 3                       # ^PR 速度 ips：慢打更清晰
 
 
-def render_at_printer_dpi(items, dpi: int = DPI, org: str = None):
+def render_at_printer_dpi(items, dpi: int = DPI, org: str = None,
+                          template: dict | None = None):
     """按打印机原生 dpi 渲染，返回 [(item, Image)]。
 
     必须按打印机 dpi 原生渲染，不能拿 300dpi 图降采样：
     降采样会把中文细笔画和二维码模块边缘插值糊掉。
     """
     from label_renderer import LabelRenderer, ORG_DEFAULT
-    r = LabelRenderer(dpi=dpi, org=org or ORG_DEFAULT)
+    r = LabelRenderer(dpi=dpi, org=org or ORG_DEFAULT, template=template)
     return [(it, r.render(it)) for it in items]
 
 
@@ -116,7 +117,9 @@ def list_printers() -> list:
 
 def print_labels(items, printer: str = DEFAULT_PRINTER, dpi: int = DPI,
                  org: str = None, guard: bool = True, gap_s: float = 2.0,
-                 on_progress=None, should_stop=None) -> list:
+                 on_progress=None, should_stop=None,
+                 template: dict | None = None, renderer=None,
+                 renderer_for_item=None) -> list:
     """主力入口：逐张 渲染 -> 校验 -> 发送。guard=True 时任一校验失败即中止。
 
     参数：
@@ -129,21 +132,24 @@ def print_labels(items, printer: str = DEFAULT_PRINTER, dpi: int = DPI,
     import time
     from label_renderer import LabelRenderer, ORG_DEFAULT, verify as verify_img
 
-    r = LabelRenderer(dpi=dpi, org=org or ORG_DEFAULT)
+    r = renderer or LabelRenderer(
+        dpi=dpi, org=org or ORG_DEFAULT, template=template)
     total = len(items)
     results = []
     for i, it in enumerate(items, 1):
         if should_stop and should_stop():
             break
-        img = r.render(it)
+        item_renderer = renderer_for_item(it) if renderer_for_item else r
+        img = item_renderer.render(it)
         v = {}
         if guard:
-            v = verify_img(img, r.qr_payload(it))
+            v = verify_img(img, item_renderer.qr_payload(it))
             if not v.get("skipped") and not v.get("ok"):
                 raise RuntimeError(
                     f"第{i}张校验失败（财政编号 {it['cz']}）："
                     f"原始解码={v.get('ok_raw')} 劣化模拟={v.get('ok_degraded')} "
-                    f"字段={v.get('fields')}/7，已中止，未发送")
+                    f"字段={v.get('fields')}/{v.get('required_fields', 0)}，"
+                    "已中止，未发送")
         data = to_zpl(img)
         n = send_raw(printer, data, f"标签-{i}")
         rec = {"index": i, "cz": it["cz"], "zc": it.get("zc", ""),

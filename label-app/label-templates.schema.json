@@ -1,0 +1,310 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "固定资产标签模板配置",
+  "type": "object",
+  "required": [
+    "version",
+    "active_template_id",
+    "templates"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "active_template_id": {
+      "type": "string"
+    },
+    "templates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "width_mm",
+          "height_mm",
+          "margin_mm",
+          "dpi",
+          "fields",
+          "qr",
+          "code"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "width_mm": {
+            "type": "number",
+            "minimum": 20,
+            "maximum": 300
+          },
+          "height_mm": {
+            "type": "number",
+            "minimum": 10,
+            "maximum": 420
+          },
+          "margin_mm": {
+            "type": "number",
+            "minimum": 0
+          },
+          "dpi": {
+            "type": "integer",
+            "minimum": 96,
+            "maximum": 1200
+          },
+          "free_layout": {
+            "type": "boolean"
+          },
+          "font_family": {
+            "enum": [
+              "黑体",
+              "微软雅黑",
+              "宋体"
+            ]
+          },
+          "header": {
+            "type": "object",
+            "properties": {
+              "visible": {
+                "type": "boolean"
+              },
+              "hospital_text": {
+                "type": "string"
+              },
+              "asset_tag_text": {
+                "type": "string"
+              },
+              "font_mm": {
+                "type": "number"
+              },
+              "y_mm": {
+                "type": "number"
+              },
+              "hospital_x_mm": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "hospital_y_mm": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "asset_tag_x_mm": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "asset_tag_y_mm": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "hospital_font_family": {
+                "enum": [
+                  "黑体",
+                  "微软雅黑",
+                  "宋体"
+                ]
+              },
+              "hospital_font_mm": {
+                "type": "number"
+              },
+              "hospital_color": {
+                "type": "string"
+              },
+              "hospital_bold": {
+                "type": "boolean"
+              },
+              "asset_tag_font_family": {
+                "enum": [
+                  "黑体",
+                  "微软雅黑",
+                  "宋体"
+                ]
+              },
+              "asset_tag_font_mm": {
+                "type": "number"
+              },
+              "asset_tag_color": {
+                "type": "string"
+              },
+              "asset_tag_bold": {
+                "type": "boolean"
+              },
+              "rule": {
+                "type": "boolean"
+              },
+              "rule_x_mm": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "rule_y_mm": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "rule_width_mm": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "rule_thickness_mm": {
+                "type": "number",
+                "minimum": 0.05,
+                "maximum": 5
+              },
+              "rule_color": {
+                "type": "string"
+              },
+              "vrule": {
+                "type": "boolean"
+              },
+              "vrule_x_mm": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "vrule_y_mm": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "vrule_length_mm": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "vrule_thickness_mm": {
+                "type": "number",
+                "minimum": 0.05,
+                "maximum": 5
+              },
+              "vrule_color": {
+                "type": "string"
+              }
+            }
+          },
+          "fields": {
+            "type": "array"
+          },
+          "logo": {
+            "type": "object",
+            "properties": {
+              "visible": {
+                "type": "boolean"
+              },
+              "path": {
+                "type": "string"
+              },
+              "x_mm": {
+                "type": "number"
+              },
+              "y_mm": {
+                "type": "number"
+              },
+              "width_mm": {
+                "type": "number",
+                "minimum": 2
+              },
+              "height_mm": {
+                "type": "number",
+                "minimum": 2
+              },
+              "keep_ratio": {
+                "type": "boolean"
+              }
+            }
+          },
+          "qr": {
+            "type": "object",
+            "properties": {
+              "visible": {
+                "type": "boolean"
+              },
+              "position": {
+                "enum": [
+                  "bottom_right",
+                  "bottom_left",
+                  "custom"
+                ]
+              },
+              "size_mode": {
+                "enum": [
+                  "auto",
+                  "fixed"
+                ]
+              },
+              "size_mm": {
+                "type": "number"
+              },
+              "min_mm": {
+                "type": "number"
+              },
+              "protect_mm": {
+                "type": "number",
+                "minimum": 0
+              },
+              "x_mm": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "y_mm": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "content_mode": {
+                "enum": [
+                  "label",
+                  "custom"
+                ]
+              },
+              "content_fields": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "primary_key_field": {
+                "type": "string"
+              }
+            }
+          },
+          "code": {
+            "type": "object"
+          },
+          "sheet": {
+            "type": "object"
+          },
+          "bind": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}

@@ -110,7 +110,7 @@ def build_all():
         # 期望值：取原图里 6 张的编号
         exp = ["TY2013000017", "TY2017000031", "TY2022000299",
                "310101E78803438225000133", "TY2023000013",
-               "310101E78803438219000001"][i - 1]
+               "310101E00000000000000001"][i - 1]
         got, ok = verify(bw, exp)
         zpl, total, bpr = to_zpl(bw)
         zp = os.path.join(PRN_DIR, f"label_{i}.zpl")

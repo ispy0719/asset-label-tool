@@ -33,8 +33,13 @@ jobs:
             label-kit/label_renderer.py \
             label-kit/zpl_printer.py \
             label-app/app.py \
+            label-app/filter_config.py \
+            label-app/filter_engine.py \
             label-app/pinyin.py \
             scripts/ci_check.py
+
+      - name: 动态筛选单测
+        run: python -m unittest discover -s tests -v
 
       - name: 读表 + 渲染 + 扫码自检
         run: python scripts/ci_check.py

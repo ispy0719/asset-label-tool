@@ -16,7 +16,7 @@ VSVersionInfo(
       [
         StringTable(
           u'080404B0',
-          [StringStruct(u'CompanyName', u'上海市黄浦区香山中医医院（黄家路院区） 信息科'),
+          [StringStruct(u'CompanyName', u'上海市黄浦区香山中医医院 信息科'),
            StringStruct(u'FileDescription', u'资产标签打印工具'),
            StringStruct(u'FileVersion', u'1.0.3.0'),
            StringStruct(u'InternalName', u'AssetLabel'),

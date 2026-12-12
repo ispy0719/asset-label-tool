@@ -1,0 +1,151 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Asset Label Filter Config",
+  "type": "object",
+  "required": [
+    "version",
+    "pinyin_enabled",
+    "page_size",
+    "search_fields",
+    "excel",
+    "fields"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "pinyin_enabled": {
+      "type": "boolean"
+    },
+    "page_size": {
+      "type": "integer",
+      "minimum": 10,
+      "maximum": 1000
+    },
+    "search_fields": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "excel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sheet",
+        "header_row",
+        "header_scan",
+        "skip_rows"
+      ],
+      "properties": {
+        "sheet": {
+          "type": "string"
+        },
+        "header_row": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "header_scan": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "skip_rows": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source",
+          "key",
+          "label",
+          "control",
+          "visible",
+          "order",
+          "default",
+          "required",
+          "fuzzy",
+          "pinyin",
+          "option_mode",
+          "custom_options"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "raw_source": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "control": {
+            "enum": [
+              "input",
+              "select",
+              "multi_select",
+              "date_range"
+            ]
+          },
+          "visible": {
+            "type": "boolean"
+          },
+          "order": {
+            "type": "integer"
+          },
+          "default": {},
+          "required": {
+            "type": "boolean"
+          },
+          "fuzzy": {
+            "type": "boolean"
+          },
+          "pinyin": {
+            "type": "boolean"
+          },
+          "option_mode": {
+            "enum": [
+              "all",
+              "custom"
+            ]
+          },
+          "custom_options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "parent": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "table_visible": {
+            "type": "boolean"
+          },
+          "empty_label": {
+            "type": "string"
+          },
+          "always_all": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

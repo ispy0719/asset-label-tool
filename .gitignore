@@ -5,11 +5,35 @@ __pycache__/
 
 # 本机配置（打印机名、上次打开的目录）
 label-app/config.json
+# 筛选配置是运行时按现场表头生成的（源码运行时落在 label-app/）
+label-app/filter-config.json
+label-app/label-templates.json
+label-app/label-overrides.json
 
 # 含真实资产数据的产出：截图、导出 PNG、报表、表格副本
 out/
+output/
 audit/
 audit2/
+tmp/
+demo/
+
+# 说明书原始截图含本机路径或未脱敏标签，最终脱敏稿保存在 docs 的 HTML/PDF 中
+docs/color-picker-shots/
+docs/filter-alignment-shots/
+docs/frozen-shots/
+docs/global-scrollbar-shots/
+docs/header-drag-shots/
+docs/import-dialog-shots/
+docs/print-gate-shots/
+docs/template-scroll-shots/
+docs/theme-shots/
+
+# 内部协作记录含本机用户目录，不进入公开仓库
+docs/WorkBuddy*.md
+docs/C3主题改造验收报告.md
+docs/icon-redesign-designkit/
+docs/icon-redesign/README.md
 
 # 任何表格数据都不进仓库（资产台账属内部数据）
 *.xlsx
@@ -23,5 +47,7 @@ build/
 
 # 工作区内部目录
 .workbuddy/
+.designkit-history-delivery/
 .vscode/
 .idea/
+/$null

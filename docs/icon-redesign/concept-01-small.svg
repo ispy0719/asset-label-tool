@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  固定资产标签打印工具 · 应用图标方案 01（concept-01）
+  1024 x 1024 视口，等比缩放导出 512 / 64 / 32
+  构成：暖纸底板 + 砖红资产铭牌（左侧挂牌孔、右上模切斜角、右侧二维码定位块）
+  色值：纸 #FBF9F4→#EDE6D6 / 砖红 #B24A33→#A8412F→#8E3828 / 纸白构件 #F7F4EC / 墨线 8% #2E2B26
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>资产标签打印工具 · 图标方案 01 · 小尺寸光学稿</title>
+  <desc>暖纸底板上的砖红资产铭牌：左侧打孔为挂牌孔，右上斜切为模切边，右侧二维码定位块代表扫码核验</desc>
+
+  <defs>
+    <linearGradient id="tilePaper" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#FBF9F4"/>
+      <stop offset="1" stop-color="#EDE6D6"/>
+    </linearGradient>
+
+    <linearGradient id="plateBrick" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#B24A33"/>
+      <stop offset="0.5" stop-color="#A8412F"/>
+      <stop offset="1" stop-color="#8E3828"/>
+    </linearGradient>
+
+    <filter id="plateShadow" x="-20%" y="-30%" width="140%" height="170%">
+      <feDropShadow dx="0" dy="14" stdDeviation="20" flood-color="#783022" flood-opacity="0.18"/>
+    </filter>
+
+    <!-- 铭牌外形 + 打孔镂空：孔内透出底板纸色 -->
+    <mask id="plateKnockout" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <rect width="1024" height="1024" fill="#000"/>
+      <path fill="#fff" d="M 188 286
+        H 800
+        L 892 378
+        V 682
+        A 56 56 0 0 1 836 738
+        H 188
+        A 56 56 0 0 1 132 682
+        V 342
+        A 56 56 0 0 1 188 286 Z"/>
+      <circle cx="288" cy="512" r="60" fill="#000"/>
+    </mask>
+  </defs>
+
+  <!-- 应用图标底板 -->
+  <rect x="0" y="0" width="1024" height="1024" rx="224" ry="224" fill="url(#tilePaper)"/>
+  <rect x="3" y="3" width="1018" height="1018" rx="222" ry="222" fill="none"
+        stroke="#2E2B26" stroke-opacity="0.08" stroke-width="6"/>
+
+  <!-- 资产铭牌 -->
+  <g filter="url(#plateShadow)">
+    <rect x="132" y="286" width="760" height="452" fill="url(#plateBrick)" mask="url(#plateKnockout)"/>
+  </g>
+
+  <!-- 二维码定位块（≤32px 光学稿：内部空隙合并为实心块，避免亚像素灰糊） -->
+  <rect x="572" y="400" width="224" height="224" fill="#F7F4EC"/>
+</svg>
