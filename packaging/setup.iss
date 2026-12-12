@@ -55,7 +55,8 @@ Name: "quicklaunchicon"; Description: "创建快速启动栏快捷方式"; Group
 [Files]
 Source: "{#MySourceDir}\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#MySourceDir}\_internal\*"; DestDir: "{app}\_internal"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "..\label-app\README.md"; DestDir: "{app}"; DestName: "使用说明.md"; Flags: ignoreversion
+Source: "..\docs\资产标签打印工具_使用说明_v1.0.3.html"; DestDir: "{app}\docs"; Flags: ignoreversion
+Source: "..\docs\资产标签打印工具_使用说明_v1.0.3.pdf"; DestDir: "{app}\docs"; Flags: ignoreversion
 
 ; 注意：这里故意不写 [Icons]。
 ; Inno 内置的快捷方式创建失败会直接弹错并中止安装，而目标机器上常见

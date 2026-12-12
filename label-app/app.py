@@ -18,6 +18,7 @@
 import copy
 import hashlib
 import os
+import re
 import sys
 import json
 import subprocess
@@ -25,6 +26,8 @@ import threading
 import queue
 import traceback
 from dataclasses import dataclass, replace
+from functools import lru_cache
+from html.parser import HTMLParser
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, font as tkfont
 
@@ -97,6 +100,13 @@ APP_VERSION = "1.0.3"
 APP_HOSPITAL = "上海市黄浦区香山中医医院"
 APP_DEPARTMENT = "信息科"
 APP_IDENTITY = f"{APP_HOSPITAL} · {APP_DEPARTMENT} · v{APP_VERSION}"
+MANUAL_BASENAME = f"资产标签打印工具_使用说明_v{APP_VERSION}"
+MANUAL_HTML_NAME = MANUAL_BASENAME + ".html"
+MANUAL_PDF_NAME = MANUAL_BASENAME + ".pdf"
+DOCS_DIR = (os.path.join(HERE, "docs") if FROZEN
+            else os.path.join(os.path.dirname(HERE), "docs"))
+MANUAL_HTML_PATH = os.path.join(DOCS_DIR, MANUAL_HTML_NAME)
+MANUAL_PDF_PATH = os.path.join(DOCS_DIR, MANUAL_PDF_NAME)
 SHORTCUT_HELP = """通用窗口
 • F1：打开本帮助窗口；帮助窗口已经打开时会切换到最前面。
 • Esc：关闭帮助窗口、筛选配置窗口、字段搜索弹出框或当前候选面板。
@@ -599,13 +609,75 @@ class TaskProgressDialog(tk.Toplevel):
         self.destroy()
 
 
+class _ManualTextParser(HTMLParser):
+    """把单文件 HTML 说明书转换成帮助窗口可滚动阅读的纯文本。"""
+
+    SKIP_TAGS = {"script", "style", "svg"}
+    BLOCK_TAGS = {
+        "article", "div", "footer", "h1", "h2", "h3", "header",
+        "li", "p", "section", "table", "tr",
+    }
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts = []
+        self._skip_depth = 0
+
+    def handle_starttag(self, tag, _attrs):
+        if tag in self.SKIP_TAGS:
+            self._skip_depth += 1
+            return
+        if self._skip_depth:
+            return
+        if tag == "li":
+            self.parts.append("\n• ")
+        elif tag in {"td", "th"}:
+            self.parts.append("  ")
+        elif tag in self.BLOCK_TAGS:
+            self.parts.append("\n")
+
+    def handle_endtag(self, tag):
+        if tag in self.SKIP_TAGS:
+            self._skip_depth = max(0, self._skip_depth - 1)
+            return
+        if not self._skip_depth and tag in self.BLOCK_TAGS:
+            self.parts.append("\n")
+
+    def handle_data(self, data):
+        if self._skip_depth:
+            return
+        text = re.sub(r"\s+", " ", data)
+        if text.strip():
+            self.parts.append(text)
+
+    def text(self):
+        raw = "".join(self.parts)
+        lines = [re.sub(r"[ \t]+", " ", line).strip()
+                 for line in raw.splitlines()]
+        return "\n".join(line for line in lines if line)
+
+
+@lru_cache(maxsize=2)
+def load_manual_text(path=MANUAL_HTML_PATH):
+    """读取当前说明书 HTML；文件缺失时在帮助窗口给出明确提示。"""
+    try:
+        with open(path, encoding="utf-8") as file:
+            html = file.read()
+    except OSError as exc:
+        return (f"未找到随软件发布的使用说明书。\n\n文件：{path}\n"
+                f"原因：{exc}\n\n请重新安装完整版本。")
+    parser = _ManualTextParser()
+    parser.feed(html)
+    return parser.text()
+
+
 class HelpDialog(tk.Toplevel):
     def __init__(self, master, on_close=None):
         super().__init__(master)
         ui_theme.apply_theme(self)
         self.title(f"使用帮助 · v{APP_VERSION}")
-        self.geometry("760x680")
-        self.minsize(620, 520)
+        self.geometry("900x740")
+        self.minsize(680, 560)
         self._on_close = on_close
         body = ttk.Frame(self, padding=14)
         body.pack(fill="both", expand=True)
@@ -619,26 +691,65 @@ class HelpDialog(tk.Toplevel):
                   f"版本：v{APP_VERSION}"),
             justify="left", foreground=ui_theme.INK_MUTED).pack(
                 anchor="w", pady=(4, 10))
-        ttk.Label(
-            body, text="快捷键与操作说明",
-            font=ui_theme.FONT_TITLE).pack(anchor="w", pady=(0, 5))
-        wrap = ttk.Frame(body)
+        self.notebook = ttk.Notebook(body)
+        self.notebook.pack(fill="both", expand=True)
+        manual_page = ttk.Frame(self.notebook, padding=6)
+        shortcut_page = ttk.Frame(self.notebook, padding=6)
+        self.notebook.add(manual_page, text="使用说明")
+        self.notebook.add(shortcut_page, text="快捷键与操作")
+        self._manual_text = self._add_readonly_text(
+            manual_page, load_manual_text())
+        self._shortcut_text = self._add_readonly_text(
+            shortcut_page, SHORTCUT_HELP)
+        buttons = ttk.Frame(body)
+        buttons.pack(fill="x", pady=(10, 0))
+        ttk.Button(
+            buttons, text="打开图文版说明书",
+            command=lambda: self._open_document(
+                MANUAL_HTML_PATH, "图文版说明书")).pack(side="left")
+        ttk.Button(
+            buttons, text="打开 PDF 说明书",
+            command=lambda: self._open_document(
+                MANUAL_PDF_PATH, "PDF 说明书")).pack(side="left", padx=(8, 0))
+        ttk.Button(
+            buttons, text="关闭", command=self._close).pack(side="right")
+        self.protocol("WM_DELETE_WINDOW", self._close)
+        self.bind("<Escape>", lambda _event: self._close())
+
+    def _add_readonly_text(self, parent, content):
+        wrap = ttk.Frame(parent)
         wrap.pack(fill="both", expand=True)
         text = tk.Text(
             wrap, wrap="word", font=ui_theme.FONT_BODY, relief="solid",
-            borderwidth=1, padx=10, pady=6, background=ui_theme.SURFACE,
+            borderwidth=1, padx=10, pady=8, background=ui_theme.SURFACE,
             foreground=ui_theme.INK, highlightthickness=0)
         scroll = ttk.Scrollbar(wrap, orient="vertical", command=text.yview)
         text.configure(yscrollcommand=scroll.set)
         text.pack(side="left", fill="both", expand=True)
-        self._help_scrollbar = ui_controls.AutoHideScrollbarBinder(text, scroll)
-        text.insert("1.0", SHORTCUT_HELP)
+        text._autohide_binder = ui_controls.AutoHideScrollbarBinder(text, scroll)
+        text.insert("1.0", content)
         text.configure(state="disabled")
-        ttk.Button(
-            body, text="关闭", command=self._close).pack(
-                side="right", pady=(10, 0))
-        self.protocol("WM_DELETE_WINDOW", self._close)
-        self.bind("<Escape>", lambda _event: self._close())
+        return text
+
+    def _open_document(self, path, label):
+        if not os.path.isfile(path):
+            messagebox.showerror(
+                "说明书不存在",
+                f"未找到{label}：\n{path}\n\n请重新安装完整版本。",
+                parent=self)
+            return
+        try:
+            if os.name == "nt":
+                os.startfile(path)
+            elif sys.platform == "darwin":
+                subprocess.Popen(["open", path])
+            else:
+                subprocess.Popen(["xdg-open", path])
+        except OSError as exc:
+            messagebox.showerror(
+                "无法打开说明书",
+                f"{label}打开失败：\n{exc}",
+                parent=self)
 
     def _close(self):
         if self._on_close:
@@ -5304,6 +5415,12 @@ if __name__ == "__main__":
               f" | 跳过: {meta.get('skipped_reasons')}")
         print(f"列元数据: {len(meta['column_meta'])} 列 | 候选字段: "
               f"{[c['source'] for c in meta['candidates']]}")
+        manual_text = load_manual_text()
+        if "新版概览与阅读路线" not in manual_text:
+            raise RuntimeError(f"帮助说明书读取失败：{MANUAL_HTML_PATH}")
+        print(f"帮助说明书: {len(manual_text)} 字符 | 正文=OK "
+              f"| HTML={'OK' if os.path.isfile(MANUAL_HTML_PATH) else '缺失'} "
+              f"| PDF={'OK' if os.path.isfile(MANUAL_PDF_PATH) else '缺失'}")
         r203 = LabelRenderer(dpi=203)
         bad = 0
         for it in rows:
