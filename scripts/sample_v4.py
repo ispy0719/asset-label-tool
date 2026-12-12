@@ -137,7 +137,6 @@ def qr_draw(d, text, quiet=2):
     size = max(QR_MIN, need_mm + 0.3)
     box = int(round(mm(size)))
     mod = max(1, box // n)
-    side = mod * n
     x = W - box - int(round(mm(2)))
     y = H - box - int(round(mm(2)))
     for r in range(n):
@@ -155,7 +154,6 @@ def label(it):
 
     # ---- 页眉 ----
     d.text((mm(X0), mm(1.5)), ORG, font=font(2.1), fill=0)
-    tw = wmm("固定资产", 2.1)
     d.text((mm(XR), mm(1.5)), "固定资产", font=font(2.1), fill=0, anchor="ra")
     d.rectangle([mm(X0), mm(4.2), mm(XR), mm(4.2) + 1.2], fill=0)
 

@@ -93,6 +93,13 @@ def park_pointer(widget):
 def hover(widget, dx=0.5, dy=0.5):
     """把真实指针移到控件内相对位置，并复核确实到位。"""
     try:
+        # 完整测试套件中可能刚关闭过其他窗口，先抬升当前窗口，
+        # 避免真实鼠标坐标被尚未退出的顶层窗口遮住。
+        top = widget.winfo_toplevel()
+        top.attributes("-topmost", True)
+        top.lift()
+        top.focus_force()
+        widget.update_idletasks()
         x = widget.winfo_rootx() + max(2, int(widget.winfo_width() * dx))
         y = widget.winfo_rooty() + max(2, int(widget.winfo_height() * dy))
     except tk.TclError:
@@ -398,6 +405,9 @@ class _MouseCase(unittest.TestCase):
     def setUpClass(cls):
         if sys.platform != "win32":
             raise unittest.SkipTest("真实鼠标用例只在 Windows 运行")
+        # 不同 GUI 测试类会依次创建/销毁 Tk 根窗口；先清掉上组残留的
+        # 全局滚动条登记，避免悬停归属被已销毁窗口影响。
+        ui_controls.reset_autohide_state()
         cls._saved_pointer = None
 
     def setUp(self):

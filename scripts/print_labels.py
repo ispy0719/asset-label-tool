@@ -5,7 +5,7 @@
   python print_labels.py --print 1       # 试打第 1 张
   python print_labels.py --print all     # 打全部 6 张
 """
-import os, sys, ctypes, struct
+import os, sys, ctypes
 from ctypes import wintypes
 from PIL import Image
 import zxingcpp

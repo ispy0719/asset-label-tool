@@ -57,17 +57,6 @@ FIELD_PAD_Y = 6              # 11pt 文字 + 内边距 ≈ 33px，与 34px 外�
 CELL_PAD_X = 6
 CELL_PAD_Y = 5
 
-# 供 Tk 原生控件（Canvas / Text / Listbox）复用的颜色，避免各处再写色值。
-TK_COLORS = {
-    "paper": PAPER,
-    "surface": SURFACE,
-    "sunken": SUNKEN,
-    "ink": INK,
-    "muted": INK_MUTED,
-    "border": BORDER_STRONG,
-    "brick": BRICK,
-}
-
 # 记录被当前 Tk 版本拒绝的样式项；仅用于诊断，不影响运行。
 REJECTED: list[str] = []
 

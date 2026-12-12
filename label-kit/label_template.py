@@ -183,7 +183,7 @@ def normalize_template(template: dict | None,
                 return None
 
         def normalize_box(raw_box, default_font, default_bold,
-                          default_lines):
+                          default_lines, family=family):
             raw_box = raw_box if isinstance(raw_box, dict) else {}
             width = raw_box.get("width_mm")
             width = (_clamp(width, 2.0, 400.0, 20.0)

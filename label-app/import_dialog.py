@@ -21,7 +21,6 @@ import pinyin as py
 import ui_theme
 import ui_controls
 
-UI_FONT = "微软雅黑"
 FIELD_GAP = 16             # 复选框之间的估算间距
 
 # 窗口尺寸：默认 1160x680，最小 980x620；屏幕更矮时按可用高度收敛，不超出屏幕。
@@ -732,7 +731,7 @@ class ImportCheckDialog(tk.Toplevel):
         self._visible_field_widgets = []
         self.lbl_no_field = ttk.Label(
             self._fields_inner, text="没有匹配的字段", style="Hint.TLabel")
-        for i, col in enumerate(self._columns):
+        for col in self._columns:
             var = tk.BooleanVar(value=col["label"] in keep)
             cb = ttk.Checkbutton(self._fields_inner, text=col["label"],
                                  variable=var, command=self._mark_dirty)

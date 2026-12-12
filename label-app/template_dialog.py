@@ -21,7 +21,6 @@ from ui_tooltip import attach_interactive_tooltips, attach_tooltip
 import ui_controls
 import ui_theme
 
-UI_FONT = "微软雅黑"
 LOGO_EXTENSIONS = {".jpg", ".jpeg", ".jpge", ".png"}
 SAMPLE_ROW = {
     "row": 2,
@@ -225,7 +224,7 @@ class ColorPickerDialog(tk.Toplevel):
                   font=ui_theme.FONT_HEADING).pack(anchor="w", pady=(10, 4))
         grid = ttk.Frame(outer)
         grid.pack(fill="x")
-        for index, (name, color) in enumerate(self.PRESET_COLORS):
+        for index, (_name, color) in enumerate(self.PRESET_COLORS):
             button = tk.Button(
                 grid, text="", width=6, height=2, borderwidth=0,
                 relief="flat", background=color, activebackground=color,
@@ -4641,7 +4640,6 @@ class LabelTemplateDialog(tk.Toplevel):
         component_boxes = renderer.component_boxes(self.sample_row)
         margin = float(template["margin_mm"])
         safe_w = float(template["width_mm"]) - 2 * margin
-        safe_h = float(template["height_mm"]) - 2 * margin
         for role in ("label", "value"):
             box = field[f"{role}_box"]
             pixels = component_boxes.get(f"{role}:{field['key']}")

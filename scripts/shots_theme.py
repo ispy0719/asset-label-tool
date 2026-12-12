@@ -23,7 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "label-app"))
 sys.path.insert(0, os.path.join(ROOT, "label-kit"))
 
-from PIL import Image, ImageGrab                          # noqa: E402
+from PIL import ImageGrab                          # noqa: E402
 from openpyxl import Workbook, load_workbook              # noqa: E402
 
 import app as appmod                                      # noqa: E402

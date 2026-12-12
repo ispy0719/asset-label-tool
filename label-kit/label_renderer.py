@@ -26,8 +26,7 @@ import hashlib
 from collections import Counter
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 import qrcode
-from label_template import (FONT_FILES, ORG_DEFAULT as TEMPLATE_ORG_DEFAULT,
-                            default_template, normalize_template,
+from label_template import (FONT_FILES, default_template, normalize_template,
                             sheet_capacity)
 
 # ---------------------------------------------------------------- 默认值 ----
@@ -53,19 +52,16 @@ STEP_2LINE = 2.9            # 型号折两行时收紧
 INDENT = 4.6                # 型号续行缩进（约两字）
 MODEL_LINE_H = 3.1          # 型号行高
 
-MID_RULE_Y = 19.6           # 编号区分隔线（已停用，2026-12-09 去掉日期行下方横线）
 CZ_LABEL_Y = 20.2
 CZ_VALUE_Y = 21.4
 CZ_LABEL_SZ = 1.5
 CZ_MAX_SZ = 4.0             # 财政编号最大字号（主标识）
-CZ_MIN_SZ = 3.2             # 低于此值不缩，改为拆两行
 CZ_SPLIT_MIN_SZ = 2.8       # 拆两行后的字号下限
 ZC_MAX_SZ = 3.0             # 资产编号字号（次标识，固定小于财政编号）
 
 QR_MIN = 18.5               # 二维码最小边长（见硬约束）
 QR_QUIET = 2                # 静区模块数
 QR_DOTS_PER_MODULE = 2      # @203dpi 每模块最少打印点数
-QR_PAD = 2.0                # 二维码距右下角
 
 LINE_GAP = 0.5              # 编号行间距
 ZC_LABEL_GAP = 0.9          # 资产编号小标签相对上一块底部的间距
@@ -201,12 +197,19 @@ class LabelRenderer:
             f"{body}|{self.org}|{self.asset_tag}".encode("utf-8")).hexdigest()
 
     def _row_cache_key(self, it: dict) -> tuple:
-        """稳定行键：Excel 行号 + 财政编号 + 资产编号 + 模板签名。
+        """稳定行键：Excel 行号、完整行内容和模板签名。
 
-        同一行的内容被改过（编号变化）也会换键，不会命中旧二维码载荷。
+        任一参与显示、主键或二维码的字段变化都会换键，不会命中旧值。
         """
+        try:
+            content = json.dumps(
+                it, ensure_ascii=False, sort_keys=True, default=str)
+        except (TypeError, ValueError):
+            content = str(it)
+        content_sig = hashlib.sha256(
+            content.encode("utf-8")).hexdigest()[:16]
         return (int(it.get("row") or 0), str(it.get("cz") or ""),
-                str(it.get("zc") or ""), self._cache_sig)
+                str(it.get("zc") or ""), content_sig, self._cache_sig)
 
     def clear_row_caches(self) -> None:
         """切换文件/批次后清空行级缓存（二维码载荷、主键映射）。"""
@@ -715,7 +718,6 @@ class LabelRenderer:
             scale *= LOGO_SHRINK_STEP
 
     def logo_draw(self, img: Image.Image) -> Image.Image:
-        logo = self.template.get("logo") or {}
         rect = self.logo_rect_mm()
         if rect is None or self._logo_render_image is None:
             return img
@@ -1020,7 +1022,7 @@ class LabelRenderer:
         d.text((mm(X0), mm(y0 + n * MODEL_LINE_H + 0.2)), f"入账日期：{it['date']}",
                font=font(BODY), fill=0)
 
-        # 编号区（2026-12-09 用户要求：去掉日期行下方的横线，原横线见 MID_RULE_Y）
+        # 编号区不绘制日期行下方横线。
 
         # 分批盘点表常常没有财政编号，这时把资产编号提到主标识位，
         # 避免打出一行空白的「财政编号」。
@@ -1996,9 +1998,10 @@ def read_any_sheet(path: str, sheet: str | None = None, header_scan: int = 15,
             skipped_manual += 1
             continue
 
-        def get(field):
+        def get(field, row=r):
             col = cols.get(field)
-            return _cell_text(ws.cell(row=r, column=col).value) if col else ""
+            return (_cell_text(ws.cell(row=row, column=col).value)
+                    if col else "")
 
         raw = {}
         raw_by_index = {}
@@ -2146,7 +2149,7 @@ def verify(img, expect: str) -> dict:
 
 
 if __name__ == "__main__":
-    import sys, os
+    import os
     XLSX = r"C:\Users\ASUS\Desktop\信息资产（新）xlsx(1).xlsx"
     OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out")
     os.makedirs(OUT, exist_ok=True)

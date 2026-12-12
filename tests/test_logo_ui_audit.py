@@ -25,7 +25,6 @@ sys.path.insert(0, os.path.join(ROOT, "label-app"))
 
 import label_template as lt                                      # noqa: E402
 from label_audit import audit_rows, problem_text                  # noqa: E402
-from label_renderer import LabelRenderer                          # noqa: E402
 
 ROW = {
     "row": 2,

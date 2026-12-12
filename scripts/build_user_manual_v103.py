@@ -103,7 +103,7 @@ def _fake_label(width: int, height: int, with_logo: bool = False) -> Image.Image
     qr_size = min(max(58, int(width * 0.23)),
                   max(58, int(height * 0.38)))
     qr_x = width - margin - qr_size
-    text_width = max(40, qr_x - margin - 8)
+    max(40, qr_x - margin - 8)
     body_lines = [
         "科室：信息科（演示）",
         "名称：演示服务器",
@@ -967,7 +967,7 @@ def build_html() -> str:
 ], compact=True)}
 """)
 
-    contents += page(20, "典型场景", "14 场景", f"""
+    contents += page(20, "典型场景", "14 场景", """
 <h2>场景 A：第一次导入新格式台账</h2>
 <ol class="steps">
   <li>选择 Excel，确认工作表和真实表头行。</li>
@@ -1016,7 +1016,7 @@ def build_html() -> str:
 ], compact=True)}
 """)
 
-    contents += page(22, "常见问题", "16 FAQ", f"""
+    contents += page(22, "常见问题", "16 FAQ", """
 <h2>导入与筛选</h2>
 <p><b>导入后列表为空？</b> 先检查是否只导入了合格数据并排除了全部问题行；再点「清空」清除默认筛选。若仍为空，查看导入日志和跳过行数。</p>
 <p><b>新表头没有出现在筛选栏？</b> 打开「筛选配置…」，新表头会进入候选池，需要手动启用并设置控件类型。</p>
@@ -1100,89 +1100,6 @@ def build_html() -> str:
 </div>
 """)
 
-    css = """
-@font-face { font-family: "ManualCN"; src: local("Microsoft YaHei"); }
-* { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; }
-body { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
-       color: #20242a; background: #d9d5cc; font-size: 9.5pt; line-height: 1.58; }
-.page { width: 210mm; height: 297mm; margin: 0 auto; padding: 13mm 15mm 15mm;
-        background: #fff; page-break-after: always; position: relative; overflow: hidden; }
-.page:last-child { page-break-after: auto; }
-.page-head { display:flex; justify-content:space-between; padding-bottom:2.5mm;
-             border-bottom:.35mm solid #a8412f; color:#8e3828; font-size:8pt; font-weight:700; }
-.page-body { padding-top: 7mm; }
-h1 { margin: 0; font-size: 31pt; letter-spacing: 0; line-height:1.2; }
-h2 { margin: 5.5mm 0 2.2mm; font-size: 15pt; color:#8e3828; line-height:1.3; }
-h3 { margin: 3mm 0 1.2mm; font-size: 10.5pt; color:#2e2b26; }
-p { margin: 1.5mm 0 2.3mm; }
-ul, ol { margin: 1.5mm 0 3mm; padding-left: 6mm; }
-li { margin: 1.1mm 0; }
-table { width:100%; border-collapse:collapse; margin:2mm 0 4mm; font-size:8.5pt; line-height:1.42; }
-th { background:#2f343b; color:#fff; font-weight:700; text-align:left; padding:1.5mm 1.7mm; }
-td { border-bottom:.22mm solid #d9dde2; padding:1.35mm 1.7mm; vertical-align:top; }
-tbody tr:nth-child(even) td { background:#f7f6f3; }
-table.compact { font-size:8.2pt; }
-.page-footer { position:absolute; left:15mm; right:15mm; bottom:6mm;
-               display:grid; grid-template-columns:1fr 1.5fr auto; gap:5mm;
-               border-top:.22mm solid #d6d2ca; padding-top:2mm; color:#777; font-size:7.2pt; }
-.page-no { font-weight:700; color:#a8412f; }
-.cover { padding:0; background:linear-gradient(155deg,#fcfbf8 0%,#f4f1ea 72%,#eadfd9 100%); }
-.cover-rule { height:7mm; background:#a8412f; }
-.kicker { margin:19mm 18mm 4mm; color:#a8412f; font-size:9pt; letter-spacing:.28em; font-weight:700; }
-.cover-title-row { margin:0 18mm; display:flex; align-items:center; justify-content:space-between; }
-.cover-title-row h1 { font-size:38pt; color:#24272b; }
-.cover-sub { margin-top:4mm; color:#5f5a53; font-size:12pt; }
-.cover-icon { width:42mm; height:42mm; object-fit:contain; }
-.cover-meta { margin:16mm 18mm 0; display:grid; grid-template-columns:1fr 1fr; border-top:.25mm solid #c9c2b6;
-              border-left:.25mm solid #c9c2b6; }
-.cover-meta div { padding:4mm; border-right:.25mm solid #c9c2b6; border-bottom:.25mm solid #c9c2b6; }
-.cover-meta span { display:block; font-size:7.5pt; color:#8b857c; margin-bottom:1mm; }
-.cover-meta strong { font-size:10pt; color:#2d3035; }
-.cover-intro { margin:8mm 18mm 0; padding:5mm; background:#fff8f4; border-left:1.2mm solid #a8412f; }
-.cover-note { margin:7mm 18mm 0; padding:4mm; background:#2f343b; color:#fff; font-size:8.5pt; }
-.cover-footer { position:absolute; bottom:10mm; left:18mm; right:18mm; display:flex;
-                justify-content:space-between; color:#777; font-size:8pt; }
-.quick-grid { margin:8mm 18mm 0; display:grid; grid-template-columns:1fr 1fr; gap:3mm; }
-.mini-card { border:.25mm solid #d8d1c5; background:#fffdf9; padding:3.5mm; min-height:22mm; }
-.mini-card strong { color:#a8412f; font-size:9.5pt; }
-.mini-card p { margin:1.2mm 0 0; font-size:8.2pt; color:#56514a; }
-.change-grid { display:grid; grid-template-columns:1fr 1fr; gap:3mm; margin:2mm 0 4mm; }
-.callout { margin:3mm 0; padding:3mm 3.5mm; border-left:1mm solid #4c78a8; background:#eef4fa; font-size:8.6pt; }
-.callout strong { display:block; margin-bottom:.8mm; color:#264f79; }
-.callout.warning { border-color:#d18b23; background:#fff7e6; }
-.callout.warning strong { color:#8d5909; }
-.callout.danger { border-color:#b23a2f; background:#fff0ed; }
-.callout.danger strong { color:#8a251e; }
-.shot { margin:3mm 0 4mm; text-align:center; page-break-inside:avoid; }
-.shot img { display:block; max-width:100%; max-height:102mm; margin:0 auto; object-fit:contain;
-            border:.3mm solid #b9b2a6; box-shadow:0 1.5mm 4mm rgba(45,40,35,.13); }
-.shot figcaption { margin-top:1.5mm; color:#6b665e; font-size:7.8pt; }
-.shot.with-legend img { max-height:82mm; }
-.shot-legend { display:grid; grid-template-columns:1fr 1fr; gap:1.2mm 5mm;
-               margin:2mm auto 0; text-align:left; font-size:7.7pt; color:#4e4a44; }
-.shot-legend div { display:flex; align-items:flex-start; gap:1.5mm; }
-.shot-legend span { flex:0 0 auto; display:inline-flex; width:4.6mm; height:4.6mm;
-                    align-items:center; justify-content:center; border-radius:50%;
-                    background:#ab301f; color:white; font-weight:700; font-size:7.3pt; }
-.steps li { margin:2mm 0; }
-.two-col { display:grid; grid-template-columns:1fr 1fr; gap:5mm; align-items:start; }
-.panel { padding:3.5mm; border:.25mm solid #d4cec2; background:#faf8f4; }
-.small { font-size:8pt; color:#666; }
-.closing { margin-top:8mm; display:flex; gap:7mm; align-items:center; padding:5mm;
-           background:#f7f4ee; border-top:.7mm solid #a8412f; }
-.closing img { width:38mm; }
-.closing strong { font-size:15pt; color:#8e3828; }
-@page { size:A4; margin:0; }
-@media print {
-  body { background:#fff; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-  .page { margin:0; }
-}
-@media screen {
-  body { padding:20px 0; }
-  .page { box-shadow:0 8px 30px rgba(0,0,0,.16); margin-bottom:24px; }
-}
-"""
     return render_legacy_html(f"{cover}{contents}")
 
 

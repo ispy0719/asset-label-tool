@@ -39,7 +39,7 @@ if not FROZEN:
 
 from PIL import Image, ImageDraw, ImageFont, ImageTk              # noqa: E402
 from label_renderer import (LabelRenderer, read_any_sheet,         # noqa: E402
-                           verify, display_width, LOC_EMPTY, DEFAULT_FONT)
+                           verify, DEFAULT_FONT)
 from zpl_printer import print_labels, list_printers, DEFAULT_PRINTER  # noqa: E402
 from pdf_writer import write_label_pdf                              # noqa: E402
 import pinyin as py                                                  # noqa: E402
@@ -54,7 +54,7 @@ import ui_theme                                                      # noqa: E40
 import ui_controls                                                   # noqa: E402
 
 from filter_config import (ensure_config, save_config, default_config,  # noqa: E402
-                           merge_config, sorted_fields, default_state,
+                           sorted_fields, default_state,
                            apply_saved_defaults, candidate_columns,
                            candidate_field_for, find_field,
                            normalize_field, validate_field, CONTROL_TYPES,
@@ -87,7 +87,6 @@ TEMPLATE_CONFIG_PATH = os.path.join(CFG_DIR, "label-templates.json")
 LABEL_OVERRIDE_PATH = os.path.join(CFG_DIR, "label-overrides.json")
 APP_ICON_ICO = os.path.join(HERE, "label_icon.ico")   # Windows 多尺寸图标
 APP_ICON_PNG = os.path.join(HERE, "label_icon.png")   # 512 透明底，iconphoto 用
-UI_FONT = "微软雅黑"
 PREVIEW_W, PREVIEW_H = 340, 240          # 预览画布；图片按真实比例自适应
 PRINT_GAP = 2.0                          # 每张之间的间隔秒数
 VERIFY_DPI = 203                         # 打印前二维码预校验使用的低分辨率
@@ -1110,7 +1109,8 @@ class FilterConfigDialog(tk.Toplevel):
         heads = ("显示", "显示名", "控件", "位置", "必填", "源列")
         widths = (46, 112, 112, 56, 44, 104)
         self.tree = ft.FrozenTreeview(
-            lf, [ft.Column(c, h, w) for c, h, w in zip(cols, heads, widths)],
+            lf, [ft.Column(c, h, w)
+                 for c, h, w in zip(cols, heads, widths, strict=True)],
             height=9, selectmode="browse")
         self.tree.pack(fill="both", expand=True)
         self.tree.bind("<<TreeviewSelect>>", lambda e: self._on_pick())
@@ -1139,7 +1139,8 @@ class FilterConfigDialog(tk.Toplevel):
         cheads = ("源列名", "列号", "类型", "取值数", "样例")
         cwidths = (110, 46, 52, 56, 190)
         self.ctree = ft.FrozenTreeview(
-            cf, [ft.Column(c, h, w) for c, h, w in zip(ccols, cheads, cwidths)],
+            cf, [ft.Column(c, h, w)
+                 for c, h, w in zip(ccols, cheads, cwidths, strict=True)],
             height=5, selectmode="browse")
         self.ctree.pack(fill="both", expand=True)
         self._tip(self.ctree, self.LIST_TIPS["candidates"], 320)
@@ -1869,7 +1870,7 @@ class App(tk.Tk):
 
     def _build_ui(self):
         # 共享主题统一负责配色、字体与三类按钮；此处不再单独指定 vista。
-        st = ui_theme.apply_theme(self)
+        ui_theme.apply_theme(self)
 
         # ---- 顶部：选文件 ----
         top = ttk.Frame(self, padding=(12, 8, 12, 4))
@@ -3090,7 +3091,7 @@ class App(tk.Tk):
         self.fbox = {}
         self._filter_columns = 0
         # 字段名在上、控件在下：每格统一 34px 控件外框和固定行距。
-        for i, f in enumerate(sorted_fields(self.filter_cfg, visible_only=True)):
+        for f in sorted_fields(self.filter_cfg, visible_only=True):
             fr = tk.Frame(self.filter_inner, background=ui_theme.PAPER)
             label = f["label"] + (" *" if f["required"] else "")
             ttk.Label(
@@ -3282,7 +3283,7 @@ class App(tk.Tk):
         notice = ""
         try:
             rows, meta = read_any_sheet(path, **opts)
-        except Exception as first_error:
+        except Exception:
             if not opts.get("sheet"):
                 raise
             opts2 = dict(opts, sheet=None)
@@ -4766,10 +4767,29 @@ class App(tk.Tk):
     def _print_worker(self, snapshot: TaskSnapshot, printer, guard,
                       unapproved=()):
         try:
-            items = list(snapshot.items)
+            legacy = isinstance(snapshot, (list, tuple))
+            if legacy:
+                items = list(snapshot)
+                export_ctx = None
+                start_invalid_reason = lambda: ""
+                run_invalid_reason = lambda: ""
+                low_renderer_for = lambda _it: self._make_renderer()
+                template_for = self._template_for_row
+                renderer_for = self._renderer_for_row
+                base_renderer = self._make_renderer()
+            else:
+                items = list(snapshot.items)
+                export_ctx = snapshot.export_ctx
+                start_invalid_reason = lambda: \
+                    self._task_start_invalid_reason(snapshot)
+                run_invalid_reason = lambda: \
+                    self._task_invalid_reason(snapshot)
+                low_renderer_for = snapshot.low_renderer_for
+                template_for = snapshot.template_for
+                renderer_for = snapshot.renderer_for
+                base_renderer = snapshot.base_renderer
             total = len(items)
-            export_ctx = snapshot.export_ctx
-            reason = self._task_start_invalid_reason(snapshot)
+            reason = start_invalid_reason()
             if reason:
                 self._ui_q.put(("error", f"{reason}，未发送任何标签。"))
                 return
@@ -4785,14 +4805,14 @@ class App(tk.Tk):
                         "打印预校验", i - 1, total,
                         "一张都没有发送，未导出未审核通过标签副本。")))
                     return
-                reason = self._task_invalid_reason(snapshot)
+                reason = run_invalid_reason()
                 if reason:
                     self._ui_q.put((
                         "error", f"{reason}，未发送任何标签，已中止。"))
                     return
                 self._ui_q.put(("status", f"校验中 {i}/{total} · {it['cz'] or it['zc']}"))
                 if guard:
-                    r203 = snapshot.low_renderer_for(it)
+                    r203 = low_renderer_for(it)
                     image = r203.render(it)
                     v = verify(image, r203.qr_payload(it))
                     if not v.get("skipped") and not v.get("ok"):
@@ -4807,7 +4827,7 @@ class App(tk.Tk):
                         continue
                     audit = r203.layout_audit(it)
                     if audit:
-                        row_template = snapshot.template_for(it)
+                        row_template = template_for(it)
                         detail = "；".join(problem_text(item, row_template)
                                           for item in audit if item)
                         skipped.append((it, detail))
@@ -4846,7 +4866,7 @@ class App(tk.Tk):
             def should_stop():
                 if self._stop_flag.is_set():
                     return True
-                reason = self._task_invalid_reason(snapshot)
+                reason = run_invalid_reason()
                 if reason:
                     invalidated.append(reason)
                     return True
@@ -4855,8 +4875,8 @@ class App(tk.Tk):
             res = print_labels(valid, printer=printer, guard=False,
                                gap_s=PRINT_GAP, on_progress=progress,
                                should_stop=should_stop,
-                               renderer=snapshot.base_renderer,
-                               renderer_for_item=snapshot.renderer_for)
+                               renderer=base_renderer,
+                               renderer_for_item=renderer_for)
             if invalidated:
                 # 审核在发送过程中失效：停住后续发送，明确报告而不是“完成”。
                 self._ui_q.put((
@@ -4968,7 +4988,7 @@ class App(tk.Tk):
                             self.log("[导出失败] " + error)
                         messagebox.showerror(
                             "PNG 导出失败",
-                            f"没有成功生成任何 PNG 文件。\n\n"
+                            "没有成功生成任何 PNG 文件。\n\n"
                             + ("\n".join(errors[:5]) or "请检查保存目录是否可写。"),
                             parent=self)
                         return

@@ -16,8 +16,6 @@ from ui_tooltip import attach_interactive_tooltips, attach_tooltip
 import ui_theme
 import ui_controls
 
-UI_FONT = "微软雅黑"
-
 
 class LayoutAuditDialog(tk.Toplevel):
     def __init__(self, master, template: dict, results: list,

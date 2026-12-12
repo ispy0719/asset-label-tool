@@ -20,7 +20,7 @@ from openpyxl import load_workbook
 from openpyxl.drawing.image import Image as XLImage
 from openpyxl.drawing.spreadsheet_drawing import OneCellAnchor, AnchorMarker
 from openpyxl.drawing.xdr import XDRPositiveSize2D
-from openpyxl.styles import Alignment, Border, Side
+from openpyxl.styles import Alignment
 from openpyxl.utils import get_column_letter
 
 SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(
@@ -68,7 +68,7 @@ def rebuild_cols(src_xlsx: Path, out_xlsx: Path, new_col: int, new_width: float)
     保存时又被实体化成单列 <col min=4 max=4 width=13/>，覆盖真实组宽 -> Excel 渲染失真。
     这里直接把源 <cols> 平移一列后原样写回，新列单独插入一条。
     """
-    import re, zipfile, shutil, os
+    import re, zipfile, os
 
     with zipfile.ZipFile(src_xlsx) as z:
         sx = z.read("xl/worksheets/sheet1.xml").decode("utf-8")
@@ -148,7 +148,6 @@ def main():
     qr_cache = {}
     placed = 0
     blank = 0
-    skipped = []
     widths = set()
 
     for r in range(HEADER_ROW + 1, max_row + 1):

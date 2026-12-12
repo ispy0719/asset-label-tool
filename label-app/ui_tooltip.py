@@ -6,8 +6,6 @@ import tkinter as tk
 
 import ui_theme
 
-UI_FONT = "微软雅黑"
-
 
 class HoverTip:
     DELAY_MS = 420

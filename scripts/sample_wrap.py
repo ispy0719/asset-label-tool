@@ -2,7 +2,7 @@
 """C 稿 v2：型号超宽时自动折行，续行缩进两格（2 字符 = 4.8mm）。
 型号区固定预留 2 行高度，保证批量打印版面统一。
 """
-import os, re, unicodedata
+import os, unicodedata
 from PIL import Image, ImageDraw, ImageFont
 import qrcode
 from openpyxl import load_workbook

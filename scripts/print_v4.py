@@ -11,7 +11,7 @@
 """
 import os, sys, time, ctypes
 from ctypes import wintypes
-from PIL import Image, ImageFilter
+from PIL import ImageFilter
 import zxingcpp
 
 SCRIPTS = r"C:\Users\ASUS\WorkBuddy\2026-12-08-12-09-08\scripts"

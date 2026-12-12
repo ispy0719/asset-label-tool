@@ -99,7 +99,7 @@ class TestToolbarLayout(unittest.TestCase):
                                     f"{name} 压到了自动排版按钮")
             self.assertLessEqual(
                 button.winfo_x() + button.winfo_width(),
-                auto.master.winfo_reqwidth())
+                auto.master.winfo_width())
 
     # -- 行为不变 --
     def test_undo_redo_commands_and_disabled_state(self):

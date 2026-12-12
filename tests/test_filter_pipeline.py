@@ -6,7 +6,6 @@
 """
 from __future__ import annotations
 
-import datetime as dt
 import json
 import os
 import re
@@ -244,7 +243,7 @@ class TestConfigModel(unittest.TestCase):
         path = os.path.join(tmp, "filter-config.json")
         cfg = fc.default_config()
         cfg["page_size"] = 50
-        saved = fc.save_config(path, cfg)
+        fc.save_config(path, cfg)
         self.assertTrue(os.path.isfile(path))
         schema = os.path.join(tmp, "filter-config.schema.json")
         self.assertTrue(os.path.isfile(schema))

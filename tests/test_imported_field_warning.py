@@ -140,7 +140,6 @@ class TestImportedFieldChanges(unittest.TestCase):
 
     def test_legacy_field_without_raw_source_falls_back_to_source(self):
         """旧配置没有 raw_source，用 source 判断是否来自导入文件。"""
-        fields = make_fields()
         legacy = [{"source": "供应商", "key": "供应商", "label": "供应商",
                    "control": "input", "visible": True, "order": 80,
                    "default": "", "option_mode": "all", "custom_options": []}]

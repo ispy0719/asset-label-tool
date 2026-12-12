@@ -600,6 +600,17 @@ def active_bar_targets():
     return targets
 
 
+def reset_autohide_state():
+    """收起所有滚动条并清空全局显隐登记，供测试隔离与解释器退出使用。"""
+    for binder in list(AutoHideScrollbarBinder._live):
+        try:
+            binder.hide()
+        except (tk.TclError, AttributeError):
+            pass
+    AutoHideScrollbarBinder._live.clear()
+    _bar_owners.clear()
+
+
 class AutoHideScrollbarBinder:
     """把已有 ``ttk.Scrollbar`` 改成「默认隐藏、悬停才显示」的覆盖式滚动条。
 
